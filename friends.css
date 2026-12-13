@@ -1,0 +1,46 @@
+*{box-sizing:border-box}
+:root{--bg:#090909;--panel:#141414;--panel2:#1b1b1b;--gold:#d6ad45;--gold2:#f1d27a;--muted:#a8a8a8;--line:#303030;--white:#f6f3eb}
+body{margin:0;background:radial-gradient(ellipse at top,#211b0d 0,#090909 42%);color:var(--white);font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;border-bottom:1px solid #302818;background:#090909eF;position:sticky;top:0;z-index:5}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--white);font-weight:800;letter-spacing:1.5px}
+.brand b{color:var(--gold)}
+.brand-mark{width:32px;height:32px;border-radius:10px;background:var(--gold);color:#111;display:grid;place-items:center;font-size:22px}
+.stage{font-size:12px;letter-spacing:2px;color:var(--gold);font-weight:700}
+.wrap{width:min(900px,92%);margin:0 auto;padding:36px 0 55px}
+.eyebrow{color:var(--gold);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:clamp(30px,6vw,46px);margin:8px 0}
+.sub{color:#c2c2c2;line-height:1.55;max-width:610px;margin:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0}
+.stat{background:linear-gradient(145deg,#1a1a1a,#101010);border:1px solid #3b321f;border-radius:15px;padding:17px;text-align:center}
+.stat strong{display:block;color:var(--gold2);font-size:25px;margin-bottom:5px}
+.stat span{font-size:12px;color:var(--muted)}
+.search-panel{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:16px}
+.search-panel label{display:block;font-size:13px;font-weight:700;margin-bottom:10px}
+.searchbox{display:flex;align-items:center;gap:10px;background:#090909;border:1px solid #4b4129;border-radius:11px;padding:0 13px}
+.searchbox span{font-size:25px;color:var(--gold)}
+.searchbox input{width:100%;background:transparent;border:0;outline:0;color:white;padding:14px 0;font-size:15px}
+.hint{font-size:11px;color:var(--muted);margin:9px 0 0}
+.tabs{display:flex;gap:8px;margin:22px 0;border-bottom:1px solid var(--line);padding-bottom:10px;overflow:auto}
+.tab{border:1px solid var(--line);background:#111;color:#c7c7c7;border-radius:999px;padding:10px 17px;white-space:nowrap;font-weight:700;cursor:pointer}
+.tab.active{background:var(--gold);border-color:var(--gold);color:#111}
+.results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 2px 12px}
+.results-head h2{font-size:18px;margin:0}
+.result-count{font-size:12px;color:var(--muted)}
+.people-list{display:grid;gap:11px}
+.person{display:flex;align-items:center;gap:13px;padding:14px;background:linear-gradient(120deg,#181818,#101010);border:1px solid var(--line);border-radius:15px;min-width:0}
+.avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e7c76e,#78571c);color:#17130a;font-weight:900;font-size:18px;border:2px solid #f0d17b}
+.person-info{min-width:0;flex:1}
+.person-name{font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.verified{font-size:10px;color:#111;background:var(--gold2);border-radius:50%;width:15px;height:15px;display:inline-grid;place-items:center}
+.username{font-size:12px;color:var(--gold2);margin-top:3px}
+.bio{font-size:12px;color:#b7b7b7;margin-top:5px;line-height:1.35}
+.person-meta{font-size:11px;color:#929292;margin-top:5px}
+.follow-btn{border:1px solid var(--gold);background:var(--gold);color:#111;font-weight:800;padding:10px 14px;border-radius:999px;min-width:94px;cursor:pointer}
+.follow-btn.following{background:transparent;color:var(--gold2)}
+.follow-btn:active,.tab:active{transform:scale(.98)}
+.empty{padding:28px 18px;text-align:center;border:1px dashed #554827;border-radius:14px;color:#bbb;line-height:1.5}
+.notice{font-size:11px;line-height:1.55;color:#a8a8a8;background:#121212;border-left:3px solid var(--gold);padding:13px 15px;margin-top:25px;border-radius:7px}
+.notice b{color:var(--gold2)}
+footer{border-top:1px solid var(--line);padding:20px 5%;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#888;font-size:11px}
+footer a{color:var(--gold2);text-decoration:none}
+@media(max-width:520px){.wrap{padding-top:26px}.person{gap:10px;padding:11px}.avatar{width:45px;height:45px;flex-basis:45px}.follow-btn{min-width:82px;padding:9px 10px;font-size:12px}.stats{gap:7px}.stat{padding:14px 5px}.stat strong{font-size:22px}.stat span{font-size:11px}}
