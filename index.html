@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>FAIR MUSIC — Your Music, Your Value</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="FAIR MUSIC home">
+      <span class="brand-mark">F<span>♪</span></span>
+      <span>FAIR <b>MUSIC</b></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="castBtn" aria-label="Cast" title="Cast"><svg viewBox="0 0 24 24"><path d="M3 18v3h3a3 3 0 0 0-3-3Zm0-5v2a6 6 0 0 1 6 6h2a8 8 0 0 0-8-8Zm0-5v2a11 11 0 0 1 11 11h2A13 13 0 0 0 3 8Zm16-4H5a2 2 0 0 0-2 2v1h2V6h14v12h-5v2h5a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2Z"/></svg></button>
+      <button class="icon-btn" id="notificationsBtn" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12a2 2 0 0 0 4 0"/></svg><i class="dot"></i></button>
+      <button class="avatar" id="profileBtn" aria-label="Profile">FM</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="search-row">
+      <label class="searchbox">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="searchInput" type="search" placeholder="Search music, videos, artists..." autocomplete="off">
+        <kbd>⌕</kbd>
+      </label>
+      <button class="gold-btn" id="uploadBtn"><span>＋</span> Create</button>
+    </section>
+
+    <nav class="category-strip" id="categories" aria-label="Video categories">
+      <button class="chip active" data-category="All">All</button>
+      <button class="chip" data-category="Music">Music</button>
+      <button class="chip" data-category="Live">Live</button>
+      <button class="chip" data-category="Trending">Trending</button>
+      <button class="chip" data-category="Afrobeats">Afrobeats</button>
+      <button class="chip" data-category="Gospel">Gospel</button>
+      <button class="chip" data-category="Comedy">Comedy</button>
+      <button class="chip" data-category="News">News</button>
+      <button class="chip" data-category="Podcasts">Podcasts</button>
+    </nav>
+
+    <section class="hero-grid">
+      <article class="hero-card">
+        <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85" alt="Live music concert">
+        <div class="hero-shade"></div>
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="live-dot"></span> DISCOVER ON FAIR MUSIC</span>
+          <h1>Your sound.<br><em>Your stage.</em></h1>
+          <p>Discover music, watch videos and support the artists you love.</p>
+          <button class="gold-btn" id="exploreBtn">Explore music <span>→</span></button>
+        </div>
+        <div class="hero-label">FEATURED</div>
+      </article>
+      <aside class="promo-card">
+        <div class="promo-top"><span class="sponsor">SPONSORED</span><span class="ad-tag">AD</span></div>
+        <div class="promo-art"><span class="promo-orbit"></span><span class="promo-symbol">✦</span></div>
+        <div class="promo-copy">
+          <h3>Put your brand<br>in the spotlight.</h3>
+          <p>Reach music fans with a FAIR MUSIC campaign.</p>
+          <button class="outline-gold" id="advertiseBtn">Advertise with us</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <div><span class="eyebrow">HANDPICKED FOR YOU</span><h2>Recommended videos</h2></div>
+        <button class="text-link" id="seeAllVideos">See all <span>→</span></button>
+      </div>
+      <div class="video-grid" id="videoGrid"></div>
+      <p class="empty-state hidden" id="emptyState">No results found. Try another search or category.</p>
+    </section>
+
+    <section class="section-block music-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">THE SOUND OF NOW</span><h2>Trending music</h2></div>
+        <button class="text-link" id="seeAllMusic">See all <span>→</span></button>
+      </div>
+      <div class="track-list" id="trackList"></div>
+    </section>
+
+    <section class="ad-banner">
+      <div class="ad-banner-copy"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h2>Make your brand<br>part of the sound.</h2><p>Connect with listeners through sponsored placements across music and video.</p><button class="gold-btn" id="startCampaignBtn">Start a campaign <span>→</span></button></div>
+      <div class="ad-banner-visual"><div class="equalizer"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>YOUR BRAND<br><b>HERE</b></span></div>
+      <span class="ad-corner">ADVERTISEMENT</span>
+    </section>
+
+    <section class="section-block artist-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">MEET THE CREATORS</span><h2>Artists to discover</h2></div>
+        <button class="text-link" id="seeArtists">See all <span>→</span></button>
+      </div>
+      <div class="artist-row" id="artistRow"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <a class="nav-item selected" href="#" data-page="Home"><span class="nav-icon">⌂</span><span>Home</span></a>
+    <a class="nav-item" href="#" data-page="Audio"><span class="nav-icon">♫</span><span>Audio</span></a>
+    <a class="nav-create" href="#" id="bottomCreate" aria-label="Create"><span>＋</span></a>
+    <a class="nav-item" href="#" data-page="Shorts"><span class="nav-icon">▣</span><span>Shorts</span></a>
+    <a class="nav-item" href="#" data-page="Profile"><span class="nav-icon">◉</span><span>Profile</span></a>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
