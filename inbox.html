@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>FAIR MUSIC • Inbox</title>
+  <link rel="stylesheet" href="inbox.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html"><span class="brand-mark">♫</span><span>FAIR <b>MUSIC</b><small>Your Music, Your Value</small></span></a>
+    <span class="stage">INBOX</span>
+  </header>
+
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">STAY CONNECTED</p>
+      <h1>Your conversations.</h1>
+      <p class="sub">Message artists, creators and listeners in one place.</p>
+    </section>
+
+    <section class="inbox-card">
+      <div class="list-panel" id="listPanel">
+        <div class="list-heading">
+          <div><h2>Messages</h2><span id="conversationCount" class="muted">0 conversations</span></div>
+          <button class="new-button" id="newMessageButton" type="button" aria-label="New message">＋</button>
+        </div>
+        <label class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search conversations..." autocomplete="off"></label>
+        <div id="conversationList" class="conversation-list"></div>
+      </div>
+
+      <section class="chat-panel" id="chatPanel" aria-label="Conversation">
+        <div class="empty-chat" id="emptyChat">
+          <div class="empty-icon">✉</div>
+          <h2>Your inbox, your community.</h2>
+          <p>Choose a conversation or start a new message.</p>
+          <button class="gold-button" id="emptyNewButton" type="button">＋ New message</button>
+        </div>
+        <div class="active-chat hidden" id="activeChat">
+          <div class="chat-header">
+            <button class="back-button" id="backButton" type="button" aria-label="Back to conversations">←</button>
+            <div class="avatar" id="chatAvatar">A</div>
+            <div class="chat-person"><strong id="chatName">Name</strong><span id="chatHandle">@username</span></div>
+            <span class="demo-pill">PREVIEW</span>
+          </div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <form class="composer" id="messageForm">
+            <input id="messageInput" type="text" maxlength="1000" placeholder="Write a message..." autocomplete="off" aria-label="Write a message">
+            <button class="send-button" type="submit">Send <span>➤</span></button>
+          </form>
+        </div>
+      </section>
+    </section>
+    <p class="notice"><strong>Development preview:</strong> Messages are saved only in this browser on this device. Sample conversations are not real FAIR MUSIC members. Secure accounts, private cross-device messaging, delivery status, notifications and message moderation will be connected during the backend stage. Do not send private or sensitive information in this preview.</p>
+    <a class="back-link" href="index.html">← Back to FAIR MUSIC</a>
+  </main>
+  <footer>FAIR MUSIC <span>•</span> Your Music, Your Value</footer>
+
+  <dialog id="newMessageDialog" class="new-dialog">
+    <form method="dialog" id="newMessageForm">
+      <div class="dialog-head"><div><p class="eyebrow">NEW CONVERSATION</p><h2>Who do you want to message?</h2></div><button class="close-button" value="cancel" aria-label="Close">×</button></div>
+      <label class="field-label" for="personSelect">Choose a sample member</label>
+      <select id="personSelect">
+        <option value="amani">Amani Beats · @amanibeats</option>
+        <option value="neema">Neema Voice · @neemavoice</option>
+        <option value="juma">Juma Comedy · @jumacomedy</option>
+        <option value="zuri">Zuri Melody · @zurimelody</option>
+      </select>
+      <label class="field-label" for="firstMessage">Your message</label>
+      <textarea id="firstMessage" rows="3" maxlength="1000" placeholder="Write a friendly hello..."></textarea>
+      <p class="dialog-hint">This preview sends only to a local sample conversation.</p>
+      <div class="dialog-actions"><button class="cancel-button" value="cancel">Cancel</button><button class="gold-button" id="startConversation" type="button">Start chat</button></div>
+    </form>
+  </dialog>
+  <script src="inbox.js"></script>
+</body>
+</html>
