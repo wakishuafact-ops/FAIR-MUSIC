@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
+<title>FAIR MUSIC — Camera & Create</title>
+<link rel="stylesheet" href="camera.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html"><span class="brand-mark">F<span>♪</span></span><span>FAIR <b>MUSIC</b></span></a>
+  <button id="closeCamera" class="close-btn" type="button" aria-label="Close camera">×</button>
+</header>
+<main>
+  <div class="page-heading"><span class="eyebrow">FAIR MUSIC STUDIO · STAGE 4</span><h1>Camera <em>& Create</em></h1><p>Capture a moment or choose media from your phone.</p></div>
+  <div class="studio-tabs" role="tablist">
+    <button class="tab active" id="cameraTab" type="button">CAMERA</button>
+    <button class="tab" id="createTab" type="button">CREATE</button>
+  </div>
+  <section id="cameraPanel" class="panel">
+    <div class="camera-frame">
+      <video id="cameraPreview" autoplay muted playsinline></video>
+      <canvas id="captureCanvas" hidden></canvas>
+      <img id="photoPreview" alt="Captured photo preview" hidden>
+      <div class="camera-hint" id="cameraHint">Tap “Start camera” and allow camera access.</div>
+      <div class="record-indicator" id="recordIndicator" hidden>● REC <span id="recordClock">00:00</span></div>
+      <div class="camera-top-controls">
+        <button id="flashBtn" class="round-control" type="button" title="Flash / torch">⚡</button>
+        <button id="switchCamera" class="round-control" type="button" title="Switch camera">↻</button>
+      </div>
+    </div>
+    <div class="camera-options">
+      <label>Video length
+        <select id="durationSelect">
+          <option value="15">15 seconds</option>
+          <option value="60">60 seconds</option>
+          <option value="600">Up to 10 minutes</option>
+        </select>
+      </label>
+      <label>Filter
+        <select id="filterSelect">
+          <option value="none">Original</option><option value="warm">Warm</option>
+          <option value="mono">Black & white</option><option value="bright">Bright</option>
+          <option value="dark">Moody</option><option value="sepia">Sepia</option>
+        </select>
+      </label>
+    </div>
+    <div class="camera-buttons">
+      <button id="startCamera" class="gold-btn" type="button">Start camera</button>
+      <button id="takePhoto" class="round-control large" type="button" disabled>◎</button>
+      <button id="recordVideo" class="record-btn" type="button" disabled><span></span></button>
+    </div>
+    <p class="small-note" id="cameraStatus" aria-live="polite">Camera has not started.</p>
+  </section>
+  <section id="createPanel" class="panel" hidden>
+    <div class="upload-card">
+      <h2>Choose from your phone</h2>
+      <p>Select a photo or video from your Gallery. This stage creates a local preview; cloud publishing comes later.</p>
+      <label class="file-picker">Choose photo or video
+        <input id="mediaPicker" type="file" accept="image/*,video/*">
+      </label>
+    </div>
+    <div class="media-preview" id="mediaPreview"><span>Your selected media will appear here.</span></div>
+    <div class="camera-buttons">
+      <button id="saveMedia" class="gold-btn" type="button" disabled>Save preview to this device</button>
+      <button id="clearMedia" class="outline-btn" type="button">Clear</button>
+    </div>
+    <p class="small-note" id="createStatus" aria-live="polite">Nothing selected yet.</p>
+  </section>
+  <section class="recent-card">
+    <h2>Created on this device</h2>
+    <p>Photos and recordings made in this browser session appear here. They are not published online.</p>
+    <div id="createdList" class="created-list"><span class="empty">No captures yet.</span></div>
+  </section>
+</main>
+<script src="camera.js"></script>
+</body>
+</html>
