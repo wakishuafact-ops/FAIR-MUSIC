@@ -1,88 +1,129 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090909">
-<title>FAIR MUSIC — Your Music, Your Value</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090909">
+  <title>FAIR MUSIC — Your Music, Your Value</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#" data-page="Home"><span class="brand-mark">F<span>♪</span></span><span>FAIR <b>MUSIC</b></span></a>
-  <div class="top-actions">
-    <button class="icon-btn" id="notificationsBtn" aria-label="Notifications">♧</button>
-    <button class="avatar" id="profileBtn" aria-label="Profile">FM</button>
-  </div>
-</header>
+  <header class="topbar">
+    <a class="brand" href="#" data-page="Home" aria-label="FAIR MUSIC home">
+      <span class="brand-mark">F<span>♪</span></span><span>FAIR <b>MUSIC</b></span>
+    </a>
+    <div class="top-actions">
+      <button class="icon-btn" id="notificationsBtn" aria-label="Notifications">♧</button>
+      <button class="avatar" id="profileBtn" aria-label="Profile">FM</button>
+    </div>
+  </header>
 
-<main id="homePage" class="page active">
-  <section class="search-row">
-    <label class="searchbox"><span>⌕</span><input id="homeSearch" type="search" placeholder="Search music, videos, artists..."></label>
-    <button class="gold-btn" data-page="Audio">＋ Upload</button>
-  </section>
-  <nav class="category-strip" id="categories" aria-label="Categories">
-    <button class="chip active" data-category="All">All</button><button class="chip" data-category="Music">Music</button>
-    <button class="chip" data-category="Live">Live</button><button class="chip" data-category="Trending">Trending</button>
-    <button class="chip" data-category="Afrobeats">Afrobeats</button><button class="chip" data-category="Gospel">Gospel</button>
-    <button class="chip" data-category="Comedy">Comedy</button>
+  <main id="homePage" class="page active">
+    <section class="search-row">
+      <label class="searchbox"><span>⌕</span><input id="homeSearch" type="search" placeholder="Search music, videos, artists..."></label>
+      <button class="gold-btn" data-page="Audio">＋ Upload</button>
+    </section>
+    <nav class="category-strip" id="categories" aria-label="Categories">
+      <button class="chip active" data-category="All">All</button><button class="chip" data-category="Music">Music</button>
+      <button class="chip" data-category="Live">Live</button><button class="chip" data-category="Trending">Trending</button>
+      <button class="chip" data-category="Afrobeats">Afrobeats</button><button class="chip" data-category="Gospel">Gospel</button>
+      <button class="chip" data-category="Comedy">Comedy</button>
+    </nav>
+    <section class="hero-card">
+      <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85" alt="Live music concert">
+      <div class="hero-shade"></div><div class="hero-copy">
+        <span class="eyebrow">● DISCOVER ON FAIR MUSIC</span><h1>Your sound.<br><em>Your stage.</em></h1>
+        <p>Discover music, watch videos and support the artists you love.</p>
+        <button class="gold-btn" data-page="Audio">Explore music →</button>
+      </div><span class="hero-label">FEATURED</span>
+    </section>
+    <section class="section-block">
+      <div class="section-heading"><div><span class="eyebrow">THE SOUND OF NOW</span><h2>Trending music</h2></div><button class="text-link" data-page="Audio">Open Audio →</button></div>
+      <div class="track-list" id="homeTrackList"></div>
+    </section>
+    <section class="ad-banner"><div><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h2>Make your brand<br>part of the sound.</h2><p>Sponsored placements will be managed through the advertiser platform.</p></div><span class="ad-corner">ADVERTISEMENT</span></section>
+  </main>
+
+  <main id="audioPage" class="page">
+    <section class="audio-heading">
+      <span class="eyebrow">FAIR MUSIC AUDIO</span><h1>Discover your next<br><em>favourite sound.</em></h1>
+      <p>Listen, explore and support independent artists around the world.</p>
+    </section>
+    <section class="audio-tools">
+      <label class="searchbox"><span>⌕</span><input id="audioSearch" type="search" placeholder="Search songs, artists or genres..."></label>
+      <button class="gold-btn" id="showUpload">＋ Upload song</button>
+    </section>
+    <section class="upload-panel hidden" id="uploadPanel">
+      <div class="section-heading"><div><span class="eyebrow">ARTIST STUDIO</span><h2>Upload a track</h2></div><button class="text-link" id="closeUpload">Close ×</button></div>
+      <p class="notice">Choose an audio file and cover image from this device. This preview is stored only in this browser session; cloud publishing and artist accounts will be connected during the backend stage.</p>
+      <form id="uploadForm">
+        <label>Song title<input id="songTitle" required maxlength="90" placeholder="Enter song title"></label>
+        <label>Artist name<input id="artistName" required maxlength="70" placeholder="Artist or stage name"></label>
+        <label>Genre<select id="songGenre"><option>Afrobeats</option><option>Bongo Flava</option><option>Gospel</option><option>Hip-Hop</option><option>R&amp;B</option><option>Amapiano</option><option>Reggae</option><option>Other</option></select></label>
+        <label>Audio file (MP3, WAV, M4A, OGG)<input id="audioFile" type="file" accept="audio/*" required></label>
+        <label>Cover image (optional)<input id="coverFile" type="file" accept="image/*"></label>
+        <button class="gold-btn" type="submit">Add to this device →</button>
+      </form>
+    </section>
+    <section class="section-block">
+      <div class="section-heading"><div><span class="eyebrow">LISTEN EVERY DAY</span><h2>All tracks</h2></div><span class="muted" id="trackCount">0 tracks</span></div>
+      <div class="track-list full-list" id="audioTrackList"></div>
+      <p class="empty-state hidden" id="audioEmpty">No tracks match your search yet.</p>
+    </section>
+    <section class="player-bar" id="playerBar">
+      <div class="player-track"><img id="playerCover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=120&q=80" alt=""><div><strong id="playerTitle">Choose a track</strong><small id="playerArtist">FAIR MUSIC</small></div></div>
+      <div class="player-controls"><button id="prevTrack" aria-label="Previous">◀</button><button class="play-main" id="playPause" aria-label="Play or pause">▶</button><button id="nextTrack" aria-label="Next">▶|</button></div>
+      <div class="progress-wrap"><span id="currentTime">0:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><span id="totalTime">0:00</span></div>
+      <audio id="audioElement" preload="metadata"></audio>
+    </section>
+  </main>
+
+  <main id="shortsPage" class="page shorts-page">
+    <section class="shorts-heading">
+      <div><span class="eyebrow">FAIR MUSIC VIDEO</span><h1>Shorts</h1><p>Quick videos. New discoveries. Your stage.</p></div>
+      <button class="gold-btn" id="openShortUpload">＋ Create Short</button>
+    </section>
+    <section class="short-upload-panel hidden" id="shortUploadPanel">
+      <div class="section-heading"><div><span class="eyebrow">CREATE</span><h2>Upload a short video</h2></div><button class="text-link" id="closeShortUpload">Close ×</button></div>
+      <p class="notice">Choose a video from your device. This is a local preview only; cloud publishing will be connected during the backend stage.</p>
+      <form id="shortUploadForm">
+        <label>Video description<input id="shortCaption" maxlength="180" placeholder="Write a caption for your video"></label>
+        <label>Your creator name<input id="shortCreator" maxlength="60" placeholder="Artist or creator name" required></label>
+        <label>Video file (MP4, WebM or supported video)<input id="shortVideoFile" type="file" accept="video/*" required></label>
+        <button class="gold-btn" type="submit">Add Short to this device →</button>
+      </form>
+    </section>
+    <div class="shorts-layout">
+      <div class="shorts-feed" id="shortsFeed">
+        <div class="shorts-empty" id="shortsEmpty">
+          <div class="empty-play">▶</div>
+          <h2>Your Shorts feed starts here</h2>
+          <p>Upload a video from your phone to test vertical playback, likes, comments, sharing and follows.</p>
+          <button class="gold-btn" id="emptyCreateShort">＋ Create your first Short</button>
+        </div>
+      </div>
+      <aside class="shorts-side-note">
+        <span class="eyebrow">SHORTS STAGE 3</span>
+        <h2>Made for quick discovery.</h2>
+        <p>Vertical video playback with creator details and social actions.</p>
+        <ul><li>Vertical video feed</li><li>Like and comment</li><li>Share a video link</li><li>Follow creators</li></ul>
+        <p class="notice small-note">Local testing only. Videos are not yet published to other users.</p>
+      </aside>
+    </div>
+  </main>
+
+  <main id="profilePage" class="page placeholder-page">
+    <span class="eyebrow">FAIR MUSIC</span><h1>Profile</h1><p>Profile features are planned for a later stage.</p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item selected" data-page="Home"><span class="nav-icon">⌂</span><span>Home</span></button>
+    <button class="nav-item" data-page="Audio"><span class="nav-icon">♫</span><span>Audio</span></button>
+    <button class="nav-create" id="navUpload" aria-label="Upload song">＋</button>
+    <button class="nav-item" data-page="Shorts"><span class="nav-icon">▣</span><span>Shorts</span></button>
+    <button class="nav-item" data-page="Profile"><span class="nav-icon">◉</span><span>Profile</span></button>
   </nav>
-  <section class="hero-card">
-    <img src="https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=1400&q=85" alt="Live music concert">
-    <div class="hero-shade"></div><div class="hero-copy">
-      <span class="eyebrow">● DISCOVER ON FAIR MUSIC</span><h1>Your sound.<br><em>Your stage.</em></h1>
-      <p>Discover music, watch videos and support the artists you love.</p>
-      <button class="gold-btn" data-page="Audio">Explore music →</button>
-    </div><span class="hero-label">FEATURED</span>
-  </section>
-  <section class="section-block">
-    <div class="section-heading"><div><span class="eyebrow">THE SOUND OF NOW</span><h2>Trending music</h2></div><button class="text-link" data-page="Audio">Open Audio →</button></div>
-    <div class="track-list" id="homeTrackList"></div>
-  </section>
-  <section class="ad-banner"><div><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h2>Make your brand<br>part of the sound.</h2><p>Sponsored placements will be managed through the advertiser platform.</p></div><span class="ad-corner">ADVERTISEMENT</span></section>
-</main>
-
-<main id="audioPage" class="page">
-  <section class="audio-heading">
-    <span class="eyebrow">FAIR MUSIC AUDIO</span><h1>Discover your next<br><em>favourite sound.</em></h1>
-    <p>Listen, explore and support independent artists around the world.</p>
-  </section>
-  <section class="audio-tools">
-    <label class="searchbox"><span>⌕</span><input id="audioSearch" type="search" placeholder="Search songs, artists or genres..."></label>
-    <button class="gold-btn" id="showUpload">＋ Upload song</button>
-  </section>
-  <section class="upload-panel hidden" id="uploadPanel">
-    <div class="section-heading"><div><span class="eyebrow">ARTIST STUDIO</span><h2>Upload a track</h2></div><button class="text-link" id="closeUpload">Close ×</button></div>
-    <p class="notice">Choose an audio file and cover image from this device. This preview is stored only in this browser session; cloud publishing and artist accounts will be connected during the backend stage.</p>
-    <form id="uploadForm">
-      <label>Song title<input id="songTitle" required maxlength="90" placeholder="Enter song title"></label>
-      <label>Artist name<input id="artistName" required maxlength="70" placeholder="Artist or stage name"></label>
-      <label>Genre<select id="songGenre"><option>Afrobeats</option><option>Bongo Flava</option><option>Gospel</option><option>Hip-Hop</option><option>R&B</option><option>Amapiano</option><option>Reggae</option><option>Other</option></select></label>
-      <label>Audio file (MP3, WAV, M4A, OGG)<input id="audioFile" type="file" accept="audio/*" required></label>
-      <label>Cover image (optional)<input id="coverFile" type="file" accept="image/*"></label>
-      <button class="gold-btn" type="submit">Add to this device →</button>
-    </form>
-  </section>
-  <section class="section-block">
-    <div class="section-heading"><div><span class="eyebrow">LISTEN EVERY DAY</span><h2>All tracks</h2></div><span class="muted" id="trackCount">0 tracks</span></div>
-    <div class="track-list full-list" id="audioTrackList"></div>
-    <p class="empty-state hidden" id="audioEmpty">No tracks match your search yet.</p>
-  </section>
-  <section class="player-bar" id="playerBar">
-    <div class="player-track"><img id="playerCover" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=120&q=80" alt=""><div><strong id="playerTitle">Choose a track</strong><small id="playerArtist">FAIR MUSIC</small></div></div>
-    <div class="player-controls"><button id="prevTrack" aria-label="Previous">◀</button><button class="play-main" id="playPause" aria-label="Play or pause">▶</button><button id="nextTrack" aria-label="Next">▶|</button></div>
-    <div class="progress-wrap"><span id="currentTime">0:00</span><input id="seekBar" type="range" min="0" max="100" value="0"><span id="totalTime">0:00</span></div>
-    <audio id="audioElement" preload="metadata"></audio>
-  </section>
-</main>
-
-<nav class="bottom-nav" aria-label="Main navigation">
-  <button class="nav-item selected" data-page="Home"><span class="nav-icon">⌂</span><span>Home</span></button>
-  <button class="nav-item" data-page="Audio"><span class="nav-icon">♫</span><span>Audio</span></button>
-  <button class="nav-create" id="navUpload" aria-label="Upload song">＋</button>
-  <button class="nav-item" data-page="Shorts"><span class="nav-icon">▣</span><span>Shorts</span></button>
-  <button class="nav-item" data-page="Profile"><span class="nav-icon">◉</span><span>Profile</span></button>
-</nav>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-</body></html>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
