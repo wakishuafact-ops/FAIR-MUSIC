@@ -1,35 +1,35 @@
-const videos = [
- {title:"The Sound of East Africa — New Music Mix",channel:"FAIR MUSIC",views:"24K views",age:"2 days ago",duration:"18:42",category:"Music",img:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=900&q=80",initial:"FM"},
- {title:"Live Session: Feel the rhythm tonight",channel:"Mmbwego TZ",views:"8.2K views",age:"5 hours ago",duration:"32:10",category:"Live",img:"https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80",initial:"MT"},
- {title:"Afrobeats Hits You Need on Your Playlist",channel:"Ray Sounds",views:"61K views",age:"1 week ago",duration:"12:08",category:"Afrobeats",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=900&q=80",initial:"RS"},
- {title:"A moment of praise — Acoustic Worship",channel:"Grace Music",views:"12K views",age:"3 days ago",duration:"06:51",category:"Gospel",img:"https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=900&q=80",initial:"GM"},
- {title:"Behind the scenes: Artist life",channel:"Amo Official",views:"4.7K views",age:"Yesterday",duration:"09:26",category:"Trending",img:"https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&q=80",initial:"AO"},
- {title:"Comedy moments that made our week",channel:"Bree Comedy",views:"102K views",age:"6 days ago",duration:"14:03",category:"Comedy",img:"https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&q=80",initial:"BC"}
+const $=id=>document.getElementById(id);
+const toast=(m)=>{const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600)};
+const demoTracks=[
+ {id:"demo1",title:"Usiku wa Leo",artist:"Mmbwego TZ",genre:"Bongo Flava",plays:"128K plays",cover:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=240&q=80",url:"",demo:true},
+ {id:"demo2",title:"Safari",artist:"Ms Ray",genre:"Afrobeats",plays:"94K plays",cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:"",demo:true},
+ {id:"demo3",title:"Ninakushukuru",artist:"Grace Music",genre:"Gospel",plays:"72K plays",cover:"https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=240&q=80",url:"",demo:true},
+ {id:"demo4",title:"Vibe Yangu",artist:"Amo Official",genre:"Amapiano",plays:"58K plays",cover:"https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=240&q=80",url:"",demo:true}
 ];
-const tracks=[
- {name:"Usiku wa Leo",artist:"Mmbwego TZ",plays:"128K plays",img:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=200&q=80"},
- {name:"Safari",artist:"Ms Ray",plays:"94K plays",img:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=200&q=80"},
- {name:"Ninakushukuru",artist:"Grace Music",plays:"72K plays",img:"https://images.unsplash.com/photo-1507838153414-b4b713384a76?auto=format&fit=crop&w=200&q=80"},
- {name:"Vibe Yangu",artist:"Amo Official",plays:"58K plays",img:"https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=200&q=80"}
-];
-const artists=[
- {name:"Mmbwego TZ",followers:"12.4K followers",img:"https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=250&q=80"},
- {name:"Ms Ray",followers:"9.8K followers",img:"https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80"},
- {name:"Amo Official",followers:"8.1K followers",img:"https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=250&q=80"},
- {name:"Grace Music",followers:"6.7K followers",img:"https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=250&q=80"},
- {name:"Bree",followers:"5.2K followers",img:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=250&q=80"}
-];
-const videoGrid=document.getElementById("videoGrid"),trackList=document.getElementById("trackList"),artistRow=document.getElementById("artistRow"),toastEl=document.getElementById("toast");
-function showToast(message){toastEl.textContent=message;toastEl.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toastEl.classList.remove("show"),2300)}
-function renderVideos(items){videoGrid.innerHTML=items.map(v=>`<article class="video-card" tabindex="0" role="button" aria-label="Play ${v.title}"><div class="thumb-wrap"><img loading="lazy" src="${v.img}" alt=""><span class="duration">${v.duration}</span><div class="play-overlay"><span>▶</span></div></div><div class="video-info"><div class="channel-avatar">${v.initial}</div><div><p class="video-title">${v.title}</p><p class="video-meta">${v.channel}<br>${v.views} · ${v.age}</p></div></div></article>`).join("");document.getElementById("emptyState").classList.toggle("hidden",items.length>0);videoGrid.querySelectorAll(".video-card").forEach(card=>{const play=()=>showToast("Video player itaunganishwa kwenye hatua ya video/backend.");card.addEventListener("click",play);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}})})}
-function renderTracks(){trackList.innerHTML=tracks.map((t,i)=>`<div class="track"><img class="track-cover" src="${t.img}" alt=""><div class="track-main"><div class="track-name">${t.name}</div><div class="track-artist">${t.artist} · ${t.plays}</div></div><button class="track-play" aria-label="Play ${t.name}" data-track="${i}">▶</button></div>`).join("");trackList.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>showToast("Music player itaunganishwa kwenye hatua ya Audio.")))}
-function renderArtists(){artistRow.innerHTML=artists.map(a=>`<div class="artist"><img loading="lazy" src="${a.img}" alt="${a.name}"><div class="artist-name">${a.name}</div><div class="artist-follow">${a.followers}</div></div>`).join("")}
-renderVideos(videos);renderTracks();renderArtists();
-let activeCategory="All";
-function filterVideos(){const q=document.getElementById("searchInput").value.trim().toLowerCase();const filtered=videos.filter(v=>(activeCategory==="All"||v.category===activeCategory||activeCategory==="Music"&&v.category==="Trending")&&(!q||`${v.title} ${v.channel} ${v.category}`.toLowerCase().includes(q)));renderVideos(filtered)}
-document.getElementById("categories").addEventListener("click",e=>{const chip=e.target.closest(".chip");if(!chip)return;document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));chip.classList.add("active");activeCategory=chip.dataset.category;filterVideos()});
-document.getElementById("searchInput").addEventListener("input",filterVideos);
-["uploadBtn","bottomCreate"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{e.preventDefault();showToast("Create: sehemu ya kupakia itafunguliwa kwenye hatua ya Camera & Create.")}));
-["notificationsBtn","profileBtn","castBtn","advertiseBtn","startCampaignBtn","seeAllVideos","seeAllMusic","seeArtists"].forEach(id=>document.getElementById(id).addEventListener("click",()=>showToast(({notificationsBtn:"Notifications itajengwa kwenye hatua ya Inbox.",profileBtn:"Profile itajengwa kwenye hatua ya Profile.",castBtn:"Cast itaongezwa pale tutakapothibitisha msaada wa kifaa.",advertiseBtn:"Mfumo wa matangazo utajengwa kwenye hatua ya Advertisements.",startCampaignBtn:"Usajili wa watangazaji utajengwa kwenye hatua ya Advertisements.",seeAllVideos:"Orodha kamili ya video itaongezwa baada ya kuunganisha backend.",seeAllMusic:"Orodha kamili ya nyimbo itapatikana kwenye Audio.",seeArtists:"Orodha ya wasanii itapatikana kwenye Friends na Search."})[id])));
-document.getElementById("exploreBtn").addEventListener("click",()=>document.querySelector(".section-block").scrollIntoView({behavior:"smooth"}));
-document.querySelectorAll(".nav-item").forEach(item=>item.addEventListener("click",e=>{e.preventDefault();const page=item.dataset.page;if(page!=="Home")showToast(`${page} itajengwa kwa hatua inayofuata.`);document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("selected"));item.classList.add("selected")}));
+let tracks=[...demoTracks], currentIndex=-1, liked=new Set(), objectUrls=[];
+const audio=$("audioElement");
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function trackCard(t,i){return `<article class="track"><img class="track-cover" src="${esc(t.cover)}" alt="Cover for ${esc(t.title)}"><div class="track-main"><div class="track-name">${esc(t.title)}</div><div class="track-artist">${esc(t.artist)} · ${esc(t.genre||"Music")} · ${esc(t.plays||"New track")}</div></div><div class="track-actions"><button data-action="like" data-id="${esc(t.id)}" class="${liked.has(t.id)?"liked":""}" aria-label="Like">♥</button><button data-action="play" data-index="${i}" aria-label="Play">▶</button>${t.url?`<button data-action="download" data-index="${i}" aria-label="Download">↓</button>`:""}</div></article>`}
+function renderTracks(){const q=($("audioSearch").value||"").trim().toLowerCase();const list=tracks.map((t,i)=>({...t,index:i})).filter(t=>`${t.title} ${t.artist} ${t.genre}`.toLowerCase().includes(q));$("audioTrackList").innerHTML=list.map(t=>trackCard(t,t.index)).join("");$("trackCount").textContent=`${list.length} track${list.length===1?"":"s"}`;$("audioEmpty").classList.toggle("hidden",list.length>0);$("homeTrackList").innerHTML=tracks.slice(0,4).map((t)=>trackCard(t,tracks.indexOf(t))).join("");}
+function setCurrent(i,autoplay=true){const t=tracks[i];if(!t)return;if(!t.url){toast("Huu ni mfano wa wimbo. Pakia audio yako ili kujaribu player.");return;}currentIndex=i;audio.src=t.url;$("playerTitle").textContent=t.title;$("playerArtist").textContent=t.artist;$("playerCover").src=t.cover; if(autoplay)audio.play().then(()=>$("playPause").textContent="Ⅱ").catch(()=>toast("Bonyeza Play tena ili kuruhusu audio."));}
+function formatTime(s){if(!Number.isFinite(s))return"0:00";return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const i=Number(b.dataset.index),id=b.dataset.id;if(b.dataset.action==="play")setCurrent(i);if(b.dataset.action==="like"){liked.has(id)?liked.delete(id):liked.add(id);renderTracks();toast(liked.has(id)?"Added to your likes":"Removed from your likes");}if(b.dataset.action==="download"){const t=tracks[i];if(!t?.url)return;const a=document.createElement("a");a.href=t.url;a.download=`${t.title}.audio`;a.click();}});
+$("audioTrackList").addEventListener("click",()=>{});$("homeTrackList").addEventListener("click",()=>{});
+$("audioSearch").addEventListener("input",renderTracks);
+$("showUpload").addEventListener("click",()=>$("uploadPanel").classList.remove("hidden"));
+$("closeUpload").addEventListener("click",()=>$("uploadPanel").classList.add("hidden"));
+$("uploadForm").addEventListener("submit",e=>{e.preventDefault();const file=$("audioFile").files[0],coverFile=$("coverFile").files[0];if(!file)return toast("Chagua audio file kwanza.");if(!file.type.startsWith("audio/"))return toast("Faili ulilochagua si audio.");const url=URL.createObjectURL(file);objectUrls.push(url);let cover="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80";if(coverFile){cover=URL.createObjectURL(coverFile);objectUrls.push(cover);}tracks.unshift({id:"local-"+Date.now(),title:$("songTitle").value.trim(),artist:$("artistName").value.trim(),genre:$("songGenre").value,plays:"New track",cover,url,demo:false});renderTracks();$("uploadForm").reset();$("uploadPanel").classList.add("hidden");toast("Wimbo umeongezwa kwenye player ya kifaa hiki.");setCurrent(0,false);});
+$("playPause").addEventListener("click",()=>{if(!audio.src){toast("Chagua wimbo ulioupakia kwanza.");return;}if(audio.paused)audio.play().then(()=>$("playPause").textContent="Ⅱ");else{audio.pause();$("playPause").textContent="▶";}});
+$("prevTrack").addEventListener("click",()=>{if(currentIndex>0)setCurrent(currentIndex-1);});
+$("nextTrack").addEventListener("click",()=>{if(currentIndex<tracks.length-1)setCurrent(currentIndex+1);});
+audio.addEventListener("timeupdate",()=>{ $("currentTime").textContent=formatTime(audio.currentTime);$("totalTime").textContent=formatTime(audio.duration);$("seekBar").value=audio.duration?audio.currentTime/audio.duration*100:0;});
+$("seekBar").addEventListener("input",()=>{if(audio.duration)audio.currentTime=audio.duration*Number($("seekBar").value)/100;});
+audio.addEventListener("ended",()=>{if(currentIndex<tracks.length-1)setCurrent(currentIndex+1);else $("playPause").textContent="▶";});
+function openPage(name){if(name==="Shorts"||name==="Profile"){toast(`${name} itajengwa kwenye hatua yake; bado haijaunganishwa.`);return;}document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(name.toLowerCase()+"Page")?.classList.add("active");document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("selected",n.dataset.page===name));window.scrollTo({top:0,behavior:"smooth"});}
+document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openPage(el.dataset.page);}));
+$("navUpload").addEventListener("click",()=>{openPage("Audio");$("uploadPanel").classList.remove("hidden");});
+$("notificationsBtn").addEventListener("click",()=>toast("Notifications zitaunganishwa kwenye hatua ya Inbox."));
+$("profileBtn").addEventListener("click",()=>toast("Profile itajengwa kwenye hatua yake."));
+$("homeSearch").addEventListener("input",e=>{openPage("Audio");$("audioSearch").value=e.target.value;renderTracks();});
+renderTracks();
+window.addEventListener("beforeunload",()=>objectUrls.forEach(URL.revokeObjectURL));
