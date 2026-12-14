@@ -125,8 +125,29 @@
   <main id="advertisementsPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h1>Advertisements</h1><p>Advertiser campaigns, placements and reporting will be connected during the backend stage.</p></main>
   <main id="settingsPage" class="page placeholder-page"><span class="eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Account, privacy, playback and notification settings will be enabled with secure user accounts.</p></main>
 
-  <main id="profilePage" class="page placeholder-page">
-    <span class="eyebrow">FAIR MUSIC</span><h1>Profile</h1><p>Profile features are planned for a later stage.</p>
+  <main id="profilePage" class="page profile-page">
+    <section class="profile-cover"><span class="eyebrow">FAIR MUSIC ARTIST SPACE</span><h1>Your Profile</h1><p>Your music, your videos, your community.</p></section>
+    <section class="profile-card">
+      <div class="profile-identity">
+        <img id="profilePhotoPreview" class="profile-photo" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377?w=240&q=80" alt="Profile photo">
+        <div class="profile-name-block"><h2 id="profileNameDisplay">FAIR MUSIC Creator</h2><p id="profileBioDisplay">Add a short bio to introduce yourself.</p></div>
+      </div>
+      <div class="profile-stats"><div><strong id="profileTrackCount">0</strong><span>Songs</span></div><div><strong id="profileVideoCount">0</strong><span>Videos</span></div><div><strong id="profileFollowingCount">0</strong><span>Following</span></div><div><strong>—</strong><span>Followers</span></div></div>
+      <form id="profileForm" class="profile-form">
+        <h3>Edit your profile</h3>
+        <label>Profile photo<input id="profilePhotoInput" type="file" accept="image/*"></label>
+        <label>Your name<input id="profileNameInput" maxlength="60" placeholder="Enter your name"></label>
+        <label>Bio<textarea id="profileBioInput" maxlength="180" rows="3" placeholder="Tell people about yourself..."></textarea></label>
+        <button class="gold-btn" type="submit">Save profile</button>
+        <p class="profile-local-note">Profile details and photo are saved on this device in this browser.</p>
+      </form>
+    </section>
+    <section class="profile-content">
+      <div class="section-heading"><div><span class="eyebrow">YOUR LIBRARY</span><h2>Your music</h2></div><button class="text-link" data-page="Audio">Upload song →</button></div>
+      <div id="profileTracks" class="profile-items"><p class="empty-state">Your uploaded songs will appear here.</p></div>
+      <div class="section-heading profile-video-heading"><div><span class="eyebrow">YOUR CREATIONS</span><h2>Your videos</h2></div><button class="text-link" data-page="Shorts">Create Short →</button></div>
+      <div id="profileVideos" class="profile-items"><p class="empty-state">Your uploaded Shorts will appear here.</p></div>
+    </section>
   </main>
 
   <nav class="bottom-nav" aria-label="Main navigation">
