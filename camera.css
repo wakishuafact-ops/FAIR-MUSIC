@@ -14,3 +14,9 @@ main{width:min(100% - 28px,850px);margin:auto}.page-heading{padding:25px 0 14px}
 @media(max-width:520px){.camera-options,.editor-tools{grid-template-columns:1fr 1fr}.camera-frame{min-height:360px}.camera-buttons{gap:10px}.gold-btn,.outline-btn{padding:12px 15px;font-size:12px}.editor-preview{min-height:220px}}
 
 .crop-tools{border:1px solid #6b5529;background:#19160f;border-radius:12px;padding:14px;margin:14px 0}.crop-tools strong{display:block;color:var(--gold2);margin-bottom:10px}.crop-tools label{display:grid;gap:7px;color:#c9c2b4;font-size:12px}.crop-tools select{width:100%;padding:12px;border-radius:9px;background:#171717;color:#fff;border:1px solid #403722}
+
+/* Adjustable text and sticker controls */
+.editor-tools input[type="range"]{accent-color:var(--gold);padding:0;min-height:24px}
+.editor-tools label span{color:var(--gold2);font-size:11px}
+.editor-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.editor-overlay-text,.editor-overlay-sticker{display:block;line-height:1.15}
