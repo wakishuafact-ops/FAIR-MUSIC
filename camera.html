@@ -43,6 +43,11 @@
         <label>Text on your video/photo<input id="overlayText" maxlength="80" placeholder="Write something..."></label>
         <label>Sticker<select id="stickerSelect"><option value="">No sticker</option><option value="✨">✨ Sparkles</option><option value="❤️">❤️ Heart</option><option value="🔥">🔥 Fire</option><option value="⭐">⭐ Star</option><option value="🎵">🎵 Music</option></select></label>
       </div>
+      <div class="crop-tools" id="cropTools" hidden>
+        <strong>Crop photo</strong>
+        <label>Crop shape<select id="cropAspect"><option value="original">Original size</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option><option value="9:16">Story / Shorts 9:16</option><option value="16:9">Landscape 16:9</option></select></label>
+        <p class="small-note">Choose a frame. The center of your photo will be kept when you export.</p>
+      </div>
       <div class="trim-tools" id="trimTools" hidden>
         <strong>Trim video</strong><div class="trim-grid"><label>Start (seconds)<input id="trimStart" type="number" min="0" step="0.5" value="0"></label><label>End (seconds)<input id="trimEnd" type="number" min="0" step="0.5" value="0"></label></div>
         <p class="small-note">Choose the part you want to keep. Export records the selected section.</p>
