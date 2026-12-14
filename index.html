@@ -15,6 +15,7 @@
     <div class="top-actions">
       <button class="icon-btn" id="notificationsBtn" aria-label="Notifications">♧</button>
       <button class="avatar" id="profileBtn" aria-label="Profile">FM</button>
+      <button class="icon-btn more-menu-btn" id="moreMenuBtn" aria-label="More sections" aria-expanded="false">☰</button>
     </div>
   </header>
 
@@ -111,6 +112,18 @@
       </aside>
     </div>
   </main>
+
+  <div class="more-menu hidden" id="moreMenu" aria-label="More sections">
+    <button data-page="Camera">Camera &amp; Create</button><button data-page="Friends">Friends</button><button data-page="Inbox">Inbox</button>
+    <button data-page="Wallet">Wallet</button><button data-page="Advertisements">Advertisements</button><button data-page="Settings">Settings</button>
+  </div>
+
+  <main id="cameraPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">CREATE YOUR MOMENT</span><h1>Camera &amp; Create</h1></div><iframe src="camera.html" title="FAIR MUSIC Camera and Create" allow="camera; microphone"></iframe></main>
+  <main id="friendsPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">YOUR COMMUNITY</span><h1>Friends</h1></div><iframe src="friends.html" title="FAIR MUSIC Friends"></iframe></main>
+  <main id="inboxPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">YOUR MESSAGES</span><h1>Inbox</h1></div><iframe src="inbox.html" title="FAIR MUSIC Inbox"></iframe></main>
+  <main id="walletPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC EARNINGS</span><h1>Wallet</h1><p>Artist balances, revenue statements and withdrawals will be enabled after secure account and payment integration.</p><p class="notice">No real money is stored or transferred in this preview.</p></main>
+  <main id="advertisementsPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h1>Advertisements</h1><p>Advertiser campaigns, placements and reporting will be connected during the backend stage.</p></main>
+  <main id="settingsPage" class="page placeholder-page"><span class="eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Account, privacy, playback and notification settings will be enabled with secure user accounts.</p></main>
 
   <main id="profilePage" class="page placeholder-page">
     <span class="eyebrow">FAIR MUSIC</span><h1>Profile</h1><p>Profile features are planned for a later stage.</p>
