@@ -25,7 +25,45 @@ $("overlayText").addEventListener("input",updateOverlay);$("stickerSelect").addE
 $("musicPicker").addEventListener("change",e=>{const f=e.target.files[0];if(!f)return;if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=URL.createObjectURL(f);$("musicPreview").src=musicUrl;$("musicPreview").hidden=false;$("musicVolumeLabel").hidden=false;status("editorStatus",f.name+" selected as background music. It will be included in video export where the browser supports audio capture.");});
 $("clearEditor").addEventListener("click",clearEditor);
 function drawFrame(video,canvas,ctx){const w=video.videoWidth||720,h=video.videoHeight||1280;canvas.width=w;canvas.height=h;ctx.filter=filterCss($("editFilter").value);ctx.drawImage(video,0,0,w,h);ctx.filter="none";const txt=$("overlayText").value.trim(),st=$("stickerSelect").value;if(txt||st){ctx.textAlign="center";ctx.fillStyle="white";ctx.strokeStyle="rgba(0,0,0,.75)";ctx.lineWidth=Math.max(3,w/180);ctx.font=`bold ${Math.max(28,w/18)}px sans-serif`;const line=[txt,st].filter(Boolean).join("  ");ctx.strokeText(line,w/2,h*.85);ctx.fillText(line,w/2,h*.85);}}
-async function exportVideo(){const video=$("editMedia");if(!video||!Number.isFinite(video.duration))throw new Error("Wait for the video preview to finish loading.");const start=Math.max(0,Number($("trimStart").value)||0),end=Math.min(video.duration,Number($("trimEnd").value)||video.duration);if(end<=start)throw new Error("End time must be after start time.");if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)throw new Error("Video export is not supported in this browser. Try the latest Chrome.");const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");drawFrame(video,canvas,ctx);const out=canvas.captureStream(30);let audioCtx=null;try{if(musicUrl&&window.AudioContext){audioCtx=new AudioContext();const music=$("musicPreview");music.currentTime=0;music.volume=Number($("musicVolume").value)/100;const src=audioCtx.createMediaElementSource(music);const dest=audioCtx.createMediaStreamDestination();src.connect(dest);out.addTrack(dest.stream.getAudioTracks()[0]);await audioCtx.resume();await music.play();}}catch(e){status("editorStatus","Video will export; background music capture is not available on this browser.");}const mime=supportedMime();const rec=new MediaRecorder(out,mime?{mimeType:mime}:undefined);const parts=[];rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};const finished=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(parts,{type:rec.mimeType||"video/webm"})));video.pause();video.currentTime=start;await new Promise(resolve=>{if(Math.abs(video.currentTime-start)<.05)resolve();else video.onseeked=resolve;});rec.start();await video.play();let raf;const paint=()=>{if(video.readyState>=2)drawFrame(video,canvas,ctx);if(video.currentTime>=end){video.pause();if(rec.state==="recording")rec.stop();return;}raf=requestAnimationFrame(paint);};paint();const blob=await finished;cancelAnimationFrame(raf);out.getTracks().forEach(t=>t.stop());if(audioCtx)await audioCtx.close();return blob;}
+async function exportVideo(){
+ const video=$("editMedia");
+ if(!video||!Number.isFinite(video.duration))throw new Error("Wait for the video preview to finish loading.");
+ const start=Math.max(0,Number($("trimStart").value)||0),end=Math.min(video.duration,Number($("trimEnd").value)||video.duration);
+ if(end<=start)throw new Error("End time must be after start time.");
+ if(!window.MediaRecorder)throw new Error("Video export is not supported in this browser. Try the latest Chrome.");
+ const mime=supportedMime();
+ const seekToStart=async()=>{video.pause();video.currentTime=start;await new Promise(resolve=>{if(Math.abs(video.currentTime-start)<.05)resolve();else video.onseeked=resolve;});};
+ const recordStream=async(out)=>{
+  const rec=new MediaRecorder(out,mime?{mimeType:mime}:undefined),parts=[];
+  rec.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+  const finished=new Promise(resolve=>rec.onstop=()=>resolve(new Blob(parts,{type:rec.mimeType||"video/webm"})));
+  await seekToStart();rec.start();await video.play();
+  let raf;
+  const paint=()=>{if(video.currentTime>=end){video.pause();if(rec.state==="recording")rec.stop();return;}raf=requestAnimationFrame(paint);};
+  paint();const blob=await finished;cancelAnimationFrame(raf);out.getTracks().forEach(t=>t.stop());return blob;
+ };
+ let canvas,ctx,out;
+ try{
+  if(!HTMLCanvasElement.prototype.captureStream)throw new Error("Canvas capture is unavailable.");
+  canvas=document.createElement("canvas");ctx=canvas.getContext("2d");drawFrame(video,canvas,ctx);out=canvas.captureStream(30);
+ }catch(canvasError){
+  const directCapture=video.captureStream||video.mozCaptureStream;
+  if(!directCapture)throw new Error("This browser blocks canvas export and does not support direct video capture. Try the latest Chrome.");
+  status("editorStatus","Using compatibility export: trimming the original video without visual overlays or filters.");
+  try{out=directCapture.call(video);}catch(e){throw new Error("The browser could not capture this video. Try another video file or update Chrome.");}
+  return await recordStream(out);
+ }
+ let audioCtx=null;
+ try{
+  if(musicUrl&&window.AudioContext){
+   audioCtx=new AudioContext();const music=$("musicPreview");music.currentTime=0;music.volume=Number($("musicVolume").value)/100;
+   const src=audioCtx.createMediaElementSource(music),dest=audioCtx.createMediaStreamDestination();src.connect(dest);out.addTrack(dest.stream.getAudioTracks()[0]);await audioCtx.resume();await music.play();
+  }
+ }catch(e){status("editorStatus","Video will export; background music capture is not available on this browser.");}
+ const blob=await recordStream(out);
+ if(audioCtx)await audioCtx.close();
+ return blob;
+}
 async function exportImage(){const img=$("editMedia");if(!img?.naturalWidth)throw new Error("Wait for the photo to load.");const sw=img.naturalWidth,sh=img.naturalHeight;let sx=0,sy=0,swc=sw,shc=sh;const mode=$("cropAspect").value;const ratios={"1:1":1,"4:5":4/5,"9:16":9/16,"16:9":16/9};if(ratios[mode]){const target=ratios[mode],source=sw/sh;if(source>target){swc=sh*target;sx=(sw-swc)/2;}else{shc=sw/target;sy=(sh-shc)/2;}}const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(swc));canvas.height=Math.max(1,Math.round(shc));const ctx=canvas.getContext("2d");ctx.filter=filterCss($("editFilter").value);ctx.drawImage(img,sx,sy,swc,shc,0,0,canvas.width,canvas.height);ctx.filter="none";const txt=$("overlayText").value.trim(),st=$("stickerSelect").value;if(txt||st){const line=[txt,st].filter(Boolean).join("  ");ctx.textAlign="center";ctx.font=`bold ${Math.max(28,canvas.width/18)}px sans-serif`;ctx.lineWidth=Math.max(3,canvas.width/180);ctx.strokeStyle="rgba(0,0,0,.75)";ctx.fillStyle="white";ctx.strokeText(line,canvas.width/2,canvas.height*.85);ctx.fillText(line,canvas.width/2,canvas.height*.85);}return await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.94));}
 $("exportMedia").addEventListener("click",async()=>{if(!selectedFile)return;const btn=$("exportMedia");btn.disabled=true;btn.textContent="Exporting…";try{const blob=editType==="video"?await exportVideo():await exportImage();if(!blob)throw new Error("Could not create the edited file.");const ext=editType==="video"?"webm":"jpg";addCreated(blob,editType,"Edited "+ext.toUpperCase());const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=`fair-music-edited.${ext}`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);status("editorStatus","Edited copy exported and added to Created on this device. Upload/publishing will be connected in the backend stage.");}catch(err){status("editorStatus",err.message||"Export failed. Try a shorter clip.");}finally{btn.disabled=false;btn.textContent="Export edited media";}});
 window.addEventListener("pagehide",()=>{stopCamera();if(editUrl)URL.revokeObjectURL(editUrl);if(musicUrl)URL.revokeObjectURL(musicUrl);});
