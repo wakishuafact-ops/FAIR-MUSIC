@@ -29,3 +29,11 @@ main{width:min(100% - 28px,850px);margin:auto}.page-heading{padding:25px 0 14px}
 /* Ensure touch overlays receive finger and pointer events */
 .editor-overlay{pointer-events:auto!important;touch-action:none!important;cursor:grab;z-index:20}
 .editor-overlay:active{cursor:grabbing}
+
+.overlay-menu{position:absolute;z-index:30;display:flex;flex-direction:column;min-width:190px;padding:8px 14px;border-radius:14px;background:rgba(45,45,45,.96);box-shadow:0 8px 28px #0009;transform:translate(-50%,-115%);border:1px solid #ffffff22}
+.overlay-menu[hidden]{display:none}
+.overlay-menu button{background:transparent;color:#fff;border:0;border-bottom:1px solid #ffffff22;text-align:left;padding:12px 5px;font-size:14px;font-weight:700}
+.overlay-menu button:last-child{border-bottom:0}
+.editor-preview{touch-action:pan-y}
+.editor-overlay{touch-action:none!important;pointer-events:auto!important;z-index:12;min-width:30px;min-height:30px;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(216,173,69,.9);background:rgba(0,0,0,.08)}
+.editor-overlay-text,.editor-overlay-sticker{display:block;line-height:1.15;white-space:pre-wrap}
