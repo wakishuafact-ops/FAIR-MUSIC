@@ -10,7 +10,24 @@ let tracks=[...demoTracks],currentIndex=-1,likedTracks=new Set(),objectUrls=[];
 const audio=$("audioElement");
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function trackCard(t,i){return `<article class="track"><img class="track-cover" src="${esc(t.cover)}" alt="Cover for ${esc(t.title)}"><div class="track-main"><div class="track-name">${esc(t.title)}</div><div class="track-artist">${esc(t.artist)} · ${esc(t.genre||"Music")} · ${esc(t.plays||"New track")}</div></div><div class="track-actions"><button data-action="likeTrack" data-id="${esc(t.id)}" class="${likedTracks.has(t.id)?"liked":""}" aria-label="Like">♥</button><button data-action="playTrack" data-index="${i}" aria-label="Play">▶</button>${t.url?`<button data-action="downloadTrack" data-index="${i}" aria-label="Download">↓</button>`:""}</div></article>`}
-function renderTracks(){const q=($("audioSearch").value||"").trim().toLowerCase();const list=tracks.map((t,i)=>({...t,index:i})).filter(t=>`${t.title} ${t.artist} ${t.genre}`.toLowerCase().includes(q));$("audioTrackList").innerHTML=list.map(t=>trackCard(t,t.index)).join("");$("trackCount").textContent=`${list.length} track${list.length===1?"":"s"}`;$("audioEmpty").classList.toggle("hidden",list.length>0);$("homeTrackList").innerHTML=tracks.slice(0,4).map(t=>trackCard(t,tracks.indexOf(t))).join("");}
+function readProfile(){try{return JSON.parse(localStorage.getItem("fairMusicProfile")||"{}");}catch(e){return {};}}
+function saveProfile(data){try{localStorage.setItem("fairMusicProfile",JSON.stringify(data));return true;}catch(e){toast("Could not save this photo. Try a smaller image.");return false;}}
+function renderProfile(){
+ const p=readProfile();
+ $("profileNameDisplay").textContent=p.name||"FAIR MUSIC Creator";
+ $("profileBioDisplay").textContent=p.bio||"Add a short bio to introduce yourself.";
+ if(p.photo)$("profilePhotoPreview").src=p.photo;
+ $("profileNameInput").value=p.name||"";
+ $("profileBioInput").value=p.bio||"";
+ $("profileTrackCount").textContent=tracks.filter(t=>!t.demo).length;
+ $("profileVideoCount").textContent=shorts.length;
+ $("profileFollowingCount").textContent=followedCreators.size;
+ $("profileTracks").innerHTML=tracks.filter(t=>!t.demo).map(t=>`<article class="profile-item"><img src="${esc(t.cover)}" alt=""><div><strong>${esc(t.title)}</strong><span>${esc(t.artist)} · ${esc(t.genre||"Music")}</span></div></article>`).join("")||'<p class="empty-state">Your uploaded songs will appear here.</p>';
+ $("profileVideos").innerHTML=shorts.map(s=>`<article class="profile-item"><div class="profile-video-icon">▶</div><div><strong>${esc(s.caption||"My Short")}</strong><span>@${esc(s.creator)}</span></div></article>`).join("")||'<p class="empty-state">Your uploaded Shorts will appear here.</p>';
+}
+$("profileForm").addEventListener("submit",e=>{e.preventDefault();const p=readProfile();p.name=$("profileNameInput").value.trim();p.bio=$("profileBioInput").value.trim();if(saveProfile(p)){renderProfile();toast("Profile saved on this device.");}});
+$("profilePhotoInput").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Choose an image file.");return;}if(file.size>2*1024*1024){toast("Choose a profile photo smaller than 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{const p=readProfile();p.photo=reader.result;if(saveProfile(p)){renderProfile();toast("Profile photo updated.");}};reader.readAsDataURL(file);});
+function renderTracks(){renderProfile();const q=($("audioSearch").value||"").trim().toLowerCase();const list=tracks.map((t,i)=>({...t,index:i})).filter(t=>`${t.title} ${t.artist} ${t.genre}`.toLowerCase().includes(q));$("audioTrackList").innerHTML=list.map(t=>trackCard(t,t.index)).join("");$("trackCount").textContent=`${list.length} track${list.length===1?"":"s"}`;$("audioEmpty").classList.toggle("hidden",list.length>0);$("homeTrackList").innerHTML=tracks.slice(0,4).map(t=>trackCard(t,tracks.indexOf(t))).join("");}
 function setCurrent(i,autoplay=true){const t=tracks[i];if(!t)return;if(!t.url){toast("This is a sample track. Upload your own audio to test playback.");return;}currentIndex=i;audio.src=t.url;$("playerTitle").textContent=t.title;$("playerArtist").textContent=t.artist;$("playerCover").src=t.cover;if(autoplay)audio.play().then(()=>$("playPause").textContent="Ⅱ").catch(()=>toast("Tap Play again to allow audio."));}
 function formatTime(s){if(!Number.isFinite(s))return"0:00";return`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const i=Number(b.dataset.index),id=b.dataset.id;if(b.dataset.action==="playTrack")setCurrent(i);if(b.dataset.action==="likeTrack"){likedTracks.has(id)?likedTracks.delete(id):likedTracks.add(id);renderTracks();toast(likedTracks.has(id)?"Added to your likes":"Removed from your likes");}if(b.dataset.action==="downloadTrack"){const t=tracks[i];if(!t?.url)return;const a=document.createElement("a");a.href=t.url;a.download=`${t.title}.audio`;a.click();}});
@@ -34,6 +51,7 @@ $("profileBtn").addEventListener("click",()=>openPage("Profile"));
 $("homeSearch").addEventListener("input",e=>{openPage("Audio");$("audioSearch").value=e.target.value;renderTracks();});
 
 function renderShorts(){
+ renderProfile();
  const feed=$("shortsFeed");
  if(!shorts.length){feed.innerHTML=$("shortsEmpty").outerHTML;const b=$("shortsFeed").querySelector("#emptyCreateShort");if(b)b.addEventListener("click",showShortUpload);return;}
  feed.innerHTML=shorts.map((s,i)=>`<article class="short-card" data-short-id="${s.id}">
