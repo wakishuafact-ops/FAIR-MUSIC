@@ -20,3 +20,8 @@ main{width:min(100% - 28px,850px);margin:auto}.page-heading{padding:25px 0 14px}
 .editor-tools label span{color:var(--gold2);font-size:11px}
 .editor-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .editor-overlay-text,.editor-overlay-sticker{display:block;line-height:1.15}
+
+/* Direct touch editing: drag with one finger, pinch and rotate with two */
+.editor-overlay{position:absolute;left:50%;top:50%;right:auto;bottom:auto;display:block;width:max-content;max-width:90%;padding:5px 8px;border:1px dashed rgba(216,173,69,.8);border-radius:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:move;z-index:5;transform-origin:center center}
+.editor-overlay-text,.editor-overlay-sticker{display:block;line-height:1.15;white-space:pre-wrap;overflow-wrap:anywhere}
+.editor-overlay-sticker{margin-top:3px}
