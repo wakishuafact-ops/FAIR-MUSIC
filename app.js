@@ -62,3 +62,20 @@ $("shortsFeed").addEventListener("click",async e=>{const b=e.target.closest("[da
 $("shortsFeed").addEventListener("submit",e=>{const form=e.target.closest("[data-comment-form]");if(!form)return;e.preventDefault();const id=form.dataset.commentForm,s=shorts.find(x=>x.id===id),value=new FormData(form).get("comment").trim();if(!s||!value)return;s.comments.push({name:"You",text:value});renderShorts();$("comments-"+id).classList.remove("hidden");toast("Comment added on this device.");});
 renderTracks();renderShorts();
 window.addEventListener("beforeunload",()=>[...objectUrls,...shortUrls].forEach(URL.revokeObjectURL));
+
+
+// Unified navigation for all FAIR MUSIC sections.
+const moreMenuButton = $("moreMenuBtn");
+const moreMenu = $("moreMenu");
+if (moreMenuButton && moreMenu) {
+  moreMenuButton.addEventListener("click", () => {
+    const opening = moreMenu.classList.contains("hidden");
+    moreMenu.classList.toggle("hidden", !opening);
+    moreMenuButton.setAttribute("aria-expanded", String(opening));
+  });
+  moreMenu.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => {
+    moreMenu.classList.add("hidden");
+    moreMenuButton.setAttribute("aria-expanded", "false");
+  }));
+}
+$("notificationsBtn").addEventListener("click", () => openPage("Inbox"));
