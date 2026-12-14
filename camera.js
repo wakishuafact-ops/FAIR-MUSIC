@@ -1,5 +1,6 @@
 const $=id=>document.getElementById(id);
-let stream=null,recorder=null,chunks=[],facing="user",torchOn=false,recordTimer=null,recordStarted=0,selectedFile=null,selectedUrl=null,created=[],editUrl=null,editType=null,musicUrl=null,renderFrame=0;\nconst overlayPositions={text:{x:50,y:82,scale:1,rotation:0},sticker:{x:50,y:91,scale:1,rotation:0}};
+let stream=null,recorder=null,chunks=[],facing="user",torchOn=false,recordTimer=null,recordStarted=0,selectedFile=null,selectedUrl=null,created=[],editUrl=null,editType=null,musicUrl=null,renderFrame=0;
+const overlayPositions={text:{x:50,y:82,scale:1,rotation:0},sticker:{x:50,y:91,scale:1,rotation:0}};
 const status=(id,msg)=>$(id).textContent=msg;
 const filterCss=v=>({none:"none",warm:"sepia(.25) saturate(1.3)",mono:"grayscale(1)",bright:"brightness(1.2) saturate(1.15)",dark:"brightness(.72) contrast(1.15)",sepia:"sepia(.8)"})[v]||"none";
 function setTab(which){const camera=which==="camera";$("cameraPanel").hidden=!camera;$("createPanel").hidden=camera;$("cameraTab").classList.toggle("active",camera);$("createTab").classList.toggle("active",!camera);}
