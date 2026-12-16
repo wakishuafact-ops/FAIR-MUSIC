@@ -72,3 +72,17 @@
 .withdrawal-panel .gold-btn:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
 .wallet-view[hidden]{display:none!important}
 @media(max-width:600px){.finance-page{padding-left:14px;padding-right:14px}.finance-hero{padding:22px 18px}.wallet-summary-grid{grid-template-columns:1fr}.withdrawal-panel{align-items:flex-start;flex-direction:column}.withdrawal-panel .gold-btn{width:100%}}
+
+
+/* Advertisements and Settings forms */
+.settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.settings-form>label:not(.setting-toggle){display:flex;flex-direction:column;gap:8px;color:#ddd;font-size:13px}
+.settings-form input,.settings-form select,.settings-form textarea{width:100%;padding:12px;border:1px solid #39352b;border-radius:9px;background:#090909;color:#fff;font:inherit}
+.settings-form textarea{resize:vertical}
+.settings-form>button{justify-self:start}
+.setting-toggle{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px;border:1px solid #302b20;border-radius:10px;background:#171717}
+.setting-toggle span{display:flex;flex-direction:column;gap:5px}
+.setting-toggle strong{font-size:13px;color:#eee}
+.setting-toggle small{font-size:11px;color:#aaa;line-height:1.5}
+.setting-toggle input{width:20px;height:20px;accent-color:#d8ad45;flex:0 0 auto}
+@media(max-width:600px){.settings-form{grid-template-columns:1fr}.settings-form>button{width:100%}}
