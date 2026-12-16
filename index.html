@@ -146,8 +146,35 @@
       <article class="wallet-panel withdrawal-panel"><div><span class="eyebrow">PAYOUTS</span><h2>Platform withdrawal</h2><p>Owner withdrawals require secure administrator authentication and verified accounting records.</p></div><button class="gold-btn" type="button" disabled>Withdrawals not available yet</button></article>
     </section>
   </main>
-  <main id="advertisementsPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h1>Advertisements</h1><p>Advertiser campaigns, placements and reporting will be connected during the backend stage.</p></main>
-  <main id="settingsPage" class="page placeholder-page"><span class="eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Account, privacy, playback and notification settings will be enabled with secure user accounts.</p></main>
+  <main id="advertisementsPage" class="page finance-page">
+    <section class="finance-hero"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h1>Advertisements</h1><p>Promote your brand to music fans and support the creators they love.</p><p class="notice">Advertiser workspace preview. Campaigns cannot be published or charged until verification and payment integration are complete.</p></section>
+    <section class="wallet-panel"><span class="eyebrow">ADVERTISER STUDIO</span><h2>Prepare a campaign</h2>
+      <form id="adCampaignForm" class="settings-form">
+        <label>Business or brand name<input id="adBrand" maxlength="80" required placeholder="Enter your business name"></label>
+        <label>Campaign objective<select id="adObjective"><option>Brand awareness</option><option>Promote a product</option><option>Drive website visits</option><option>Promote a music release</option></select></label>
+        <label>Placement<select id="adPlacement"><option>Home feed sponsored placement</option><option>Audio listening placement</option><option>Video / Shorts placement</option></select></label>
+        <label>Planned budget (not charged)<input id="adBudget" type="number" min="1" step="1" placeholder="Enter planned budget"></label>
+        <label>Campaign message<textarea id="adMessage" maxlength="240" rows="3" placeholder="Describe what you want people to see"></textarea></label>
+        <button class="gold-btn" type="submit">Save campaign draft</button>
+      </form><p class="notice">Saving a draft stores it only in this browser. It does not create an active advertisement or spend money.</p>
+    </section>
+    <section class="wallet-panel"><span class="eyebrow">CAMPAIGN REPORTING</span><h2>Performance overview</h2><p class="empty-state">Impressions, reach, clicks and campaign reports will appear here after verified ad delivery is connected.</p></section>
+    <section class="wallet-panel"><span class="eyebrow">ADVERTISING RULES</span><h2>Fair and transparent placements</h2><p>Sponsored content must be clearly labelled. Advertisers will need to meet platform policies and complete account verification before campaigns go live.</p></section>
+  </main>
+  <main id="settingsPage" class="page finance-page">
+    <section class="finance-hero"><span class="eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Control your FAIR MUSIC experience on this device.</p><p class="notice">These preferences are saved in this browser only. Account security and cloud sync will be added with secure sign-in.</p></section>
+    <section class="wallet-panel"><span class="eyebrow">PREFERENCES</span><h2>App settings</h2>
+      <form id="preferencesForm" class="settings-form">
+        <label class="setting-toggle"><span><strong>Notifications</strong><small>Allow FAIR MUSIC notification prompts.</small></span><input id="settingNotifications" type="checkbox" checked></label>
+        <label class="setting-toggle"><span><strong>Autoplay videos</strong><small>Allow the next video to play automatically.</small></span><input id="settingAutoplay" type="checkbox"></label>
+        <label class="setting-toggle"><span><strong>Reduce data usage</strong><small>Prefer lower data use when this option is supported.</small></span><input id="settingDataSaver" type="checkbox"></label>
+        <label>Language<select id="settingLanguage"><option value="en">English</option><option value="sw">Kiswahili</option></select></label>
+        <button class="gold-btn" type="submit">Save preferences</button>
+      </form>
+    </section>
+    <section class="wallet-panel"><span class="eyebrow">PRIVACY &amp; SECURITY</span><h2>Account protection</h2><p>Sign-in, password changes, account recovery, blocked users and privacy controls will be activated after secure authentication is connected.</p><p class="notice">Do not share your password or private payment details with anyone.</p></section>
+    <section class="wallet-panel"><span class="eyebrow">ABOUT</span><h2>FAIR MUSIC</h2><p>Your Music, Your Value.</p><p class="notice">Preview version. Some services are not yet connected to the cloud.</p></section>
+  </main>
 
   <main id="profilePage" class="page profile-page">
     <section class="profile-cover"><span class="eyebrow">FAIR MUSIC ARTIST SPACE</span><h1>Your Profile</h1><p>Your music, your videos, your community.</p></section>
@@ -186,5 +213,6 @@
   <script src="supabase.js"></script>
   <script src="app.js"></script>
   <script src="wallet.js"></script>
+  <script src="business-settings.js"></script>
 </body>
 </html>
