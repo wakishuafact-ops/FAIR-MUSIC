@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#090909">
   <title>FAIR MUSIC — Your Music, Your Value</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
 </head>
 <body>
   <header class="topbar">
@@ -178,6 +179,28 @@
 
   <main id="profilePage" class="page profile-page">
     <section class="profile-cover"><span class="eyebrow">FAIR MUSIC ARTIST SPACE</span><h1>Your Profile</h1><p>Your music, your videos, your community.</p></section>
+    <section class="auth-panel" aria-labelledby="accountAccessTitle">
+      <h2 id="accountAccessTitle">Akaunti yako ya FAIR MUSIC</h2>
+      <p>Jisajili au ingia ili tuanze kuunganisha huduma zako na akaunti moja salama.</p>
+      <div id="authSignedOut">
+        <form id="authForm" class="auth-form">
+          <label>Jina la kuonekana (kwa usajili)<input id="authDisplayName" type="text" maxlength="60" autocomplete="name" placeholder="Jina lako"></label>
+          <label>Email<input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Angalau herufi/namba 8"></label>
+          <button type="submit" data-auth-action="signup">Jisajili</button>
+          <button type="submit" data-auth-action="login">Ingia</button>
+          <button type="button" class="auth-quiet-button" id="authForgotPassword">Umesahau password?</button>
+        </form>
+      </div>
+      <div id="authSignedIn" hidden>
+        <div class="auth-account-row"><strong id="authUserLabel"></strong><button type="button" class="auth-quiet-button" id="authLogout">Toka kwenye akaunti</button></div>
+      </div>
+      <form id="passwordUpdateForm" class="auth-form" hidden>
+        <label>Password mpya<input id="authNewPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="Weka password mpya"></label>
+        <button type="submit">Hifadhi password mpya</button>
+      </form>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite">Inapakia huduma ya akaunti...</p>
+    </section>
     <section class="profile-card">
       <div class="profile-identity">
         <img id="profilePhotoPreview" class="profile-photo" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377?w=240&q=80" alt="Profile photo">
@@ -211,6 +234,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
+  <script src="auth.js"></script>
   <script src="app.js"></script>
   <script src="wallet.js"></script>
   <script src="business-settings.js"></script>
