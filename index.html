@@ -121,7 +121,31 @@
   <main id="cameraPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">CREATE YOUR MOMENT</span><h1>Camera &amp; Create</h1></div><iframe src="camera.html" title="FAIR MUSIC Camera and Create" allow="camera; microphone"></iframe></main>
   <main id="friendsPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">YOUR COMMUNITY</span><h1>Friends</h1></div><iframe src="friends.html" title="FAIR MUSIC Friends"></iframe></main>
   <main id="inboxPage" class="page embedded-page"><div class="embedded-heading"><span class="eyebrow">YOUR MESSAGES</span><h1>Inbox</h1></div><iframe src="inbox.html" title="FAIR MUSIC Inbox"></iframe></main>
-  <main id="walletPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC EARNINGS</span><h1>Wallet</h1><p>Artist balances, revenue statements and withdrawals will be enabled after secure account and payment integration.</p><p class="notice">No real money is stored or transferred in this preview.</p></main>
+  <main id="walletPage" class="page finance-page">
+    <section class="finance-hero"><span class="eyebrow">FAIR MUSIC EARNINGS</span><h1>Wallet</h1><p>Transparent earnings for artists and the FAIR MUSIC platform.</p><p class="notice">Preview only: no real balances, deposits or payouts are available yet.</p></section>
+    <div class="finance-tabs" role="tablist" aria-label="Wallet view">
+      <button class="finance-tab active" type="button" data-wallet-view="artist" aria-selected="true">Artist Wallet</button>
+      <button class="finance-tab" type="button" data-wallet-view="platform" aria-selected="false">Platform Wallet</button>
+    </div>
+    <section class="wallet-view active" id="artistWalletView">
+      <div class="wallet-summary-grid">
+        <article class="wallet-stat"><span>Artist share policy</span><strong>30%</strong><small>Starting share shown for planning; final terms require approval.</small></article>
+        <article class="wallet-stat"><span>Available balance</span><strong>—</strong><small>Shown after secure earnings integration.</small></article>
+      </div>
+      <article class="wallet-panel"><span class="eyebrow">ARTIST EARNINGS</span><h2>How your share works</h2><p>Artists start with a proposed 30% share of eligible net music revenue. A higher share may be introduced for popular songs and sustained listening, under published FAIR MUSIC rules.</p><p class="notice">The percentage is a proposed policy display, not a live calculation or guaranteed payment.</p></article>
+      <article class="wallet-panel"><div class="section-heading"><div><span class="eyebrow">YOUR ACTIVITY</span><h2>Transaction history</h2></div></div><p class="empty-state">No earnings transactions to show yet.</p></article>
+      <article class="wallet-panel withdrawal-panel"><div><span class="eyebrow">PAYOUTS</span><h2>Request withdrawal</h2><p>Withdrawal requests will open after artist identity, balance checks and a secure payment provider are connected.</p></div><button class="gold-btn" type="button" disabled>Withdrawals not available yet</button></article>
+    </section>
+    <section class="wallet-view" id="platformWalletView" hidden>
+      <div class="wallet-summary-grid">
+        <article class="wallet-stat"><span>Platform share policy</span><strong>70%</strong><small>Proposed starting share of eligible net music revenue.</small></article>
+        <article class="wallet-stat"><span>Available balance</span><strong>—</strong><small>Shown after verified platform earnings are connected.</small></article>
+      </div>
+      <article class="wallet-panel"><span class="eyebrow">FAIR MUSIC PLATFORM</span><h2>Platform earnings</h2><p>The platform share supports hosting, operations, distribution and service development. Actual share and deductions must be defined in the published revenue policy.</p><p class="notice">This view is informational. Admin-only access and verified financial records are required before live balances are displayed.</p></article>
+      <article class="wallet-panel"><span class="eyebrow">PLATFORM ACTIVITY</span><h2>Transaction history</h2><p class="empty-state">No platform transactions to show yet.</p></article>
+      <article class="wallet-panel withdrawal-panel"><div><span class="eyebrow">PAYOUTS</span><h2>Platform withdrawal</h2><p>Owner withdrawals require secure administrator authentication and verified accounting records.</p></div><button class="gold-btn" type="button" disabled>Withdrawals not available yet</button></article>
+    </section>
+  </main>
   <main id="advertisementsPage" class="page placeholder-page"><span class="eyebrow">FAIR MUSIC FOR BUSINESS</span><h1>Advertisements</h1><p>Advertiser campaigns, placements and reporting will be connected during the backend stage.</p></main>
   <main id="settingsPage" class="page placeholder-page"><span class="eyebrow">YOUR ACCOUNT</span><h1>Settings</h1><p>Account, privacy, playback and notification settings will be enabled with secure user accounts.</p></main>
 
@@ -161,5 +185,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="app.js"></script>
+  <script src="wallet.js"></script>
 </body>
 </html>
