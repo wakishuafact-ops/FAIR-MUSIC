@@ -6,6 +6,14 @@
   <meta name="theme-color" content="#090909">
   <title>FAIR MUSIC — Friends</title>
   <link rel="stylesheet" href="friends.css">
+
+<style id="fairmusic-embedded-mode">
+  body.embedded-in-home { padding-top: 0 !important; }
+  body.embedded-in-home > .topbar,
+  body.embedded-in-home > footer,
+  body.embedded-in-home > .back-link { display: none !important; }
+  body.embedded-in-home > main { margin-top: 0 !important; }
+</style>
 </head>
 <body>
   <header class="topbar">
@@ -49,5 +57,9 @@
 
   <footer><a href="index.html">← Back to FAIR MUSIC</a><span>FAIR MUSIC • Your Music, Your Value</span></footer>
   <script src="friends.js"></script>
+
+<script>
+  if (window.self !== window.top) document.body.classList.add("embedded-in-home");
+</script>
 </body>
 </html>
