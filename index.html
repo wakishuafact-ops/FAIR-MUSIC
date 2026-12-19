@@ -157,7 +157,9 @@
         <label>Planned budget (not charged)<input id="adBudget" type="number" min="1" step="1" placeholder="Enter planned budget"></label>
         <label>Campaign message<textarea id="adMessage" maxlength="240" rows="3" placeholder="Describe what you want people to see"></textarea></label>
         <button class="gold-btn" type="submit">Save campaign draft</button>
-      </form><p class="notice">Saving a draft stores it only in this browser. It does not create an active advertisement or spend money.</p>
+      </form><p id="adCampaignStatus" class="notice" role="status" aria-live="polite">Ingia kwenye akaunti yako ili kuhifadhi kampeni kwenye Supabase.</p>
+    </section>
+    <section class="wallet-panel"><span class="eyebrow">YOUR CAMPAIGNS</span><h2>Saved campaign drafts</h2><div id="adCampaignList"><p class="empty-state">Kampeni ulizohifadhi zitaonekana hapa baada ya kuingia.</p></div><p class="notice">Kampeni zote mpya zinabaki Draft hadi ukaguzi na idhini ya FAIR MUSIC. Hakuna tangazo linalochapishwa wala malipo yanayochukuliwa hapa.</p>
     </section>
     <section class="wallet-panel"><span class="eyebrow">CAMPAIGN REPORTING</span><h2>Performance overview</h2><p class="empty-state">Impressions, reach, clicks and campaign reports will appear here after verified ad delivery is connected.</p></section>
     <section class="wallet-panel"><span class="eyebrow">ADVERTISING RULES</span><h2>Fair and transparent placements</h2><p>Sponsored content must be clearly labelled. Advertisers will need to meet platform policies and complete account verification before campaigns go live.</p></section>
