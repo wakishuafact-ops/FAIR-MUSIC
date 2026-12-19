@@ -62,7 +62,7 @@ function renderShorts(){
     <button class="short-action ${likedShorts.has(s.id)?"active":""}" data-short-action="like" data-id="${s.id}" aria-label="Like">♥</button><span class="short-action-label">${s.likes+(likedShorts.has(s.id)?1:0)} likes</span>
     <button class="short-action" data-short-action="comment" data-id="${s.id}" aria-label="Comment">▤</button><span class="short-action-label">Comment</span>
     <button class="short-action" data-short-action="share" data-id="${s.id}" aria-label="Share">↗</button><span class="short-action-label">Share</span>
-    <button class="short-action ${followedCreators.has(s.creator)?"following":""}" data-short-action="follow" data-creator="${esc(s.creator)}" aria-label="Follow creator">${followedCreators.has(s.creator)?"✓":"＋"}</button><span class="short-action-label">${followedCreators.has(s.creator)?"Following":"Follow"}</span>
+    <button class="short-action ${followedCreators.has(s.creator)?"following":""}" data-short-action="follow" data-id="${s.id}" data-creator="${esc(s.creator)}" aria-label="Follow creator">${followedCreators.has(s.creator)?"✓":"＋"}</button><span class="short-action-label">${followedCreators.has(s.creator)?"Following":"Follow"}</span>
    </div>
   </article><section class="short-comments hidden" id="comments-${s.id}"><h3>Comments</h3><div class="comment-list" id="commentList-${s.id}">${s.comments.map(c=>`<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`).join("")||"<p>No comments yet. Be the first.</p>"}</div><form class="comment-form" data-comment-form="${s.id}"><input name="comment" maxlength="240" placeholder="Write a comment..." required><button type="submit">Post</button></form></section>`).join("");
 }
