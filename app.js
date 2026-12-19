@@ -25,7 +25,27 @@ function renderProfile(){
   $("profileTracks").innerHTML=tracks.map((t,i)=>({...t,index:i})).filter(t=>!t.demo).map(t=>`<button type="button" class="profile-item" data-action="playTrack" data-index="${t.index}" style="width:100%;text-align:left;cursor:pointer"><img src="${esc(t.cover)}" alt=""><div><strong>${esc(t.title)}</strong><span>${esc(t.artist)} · ${esc(t.genre||"Music")}</span></div><span aria-hidden="true">▶</span></button>`).join("")||'<p class="empty-state">Your uploaded songs will appear here.</p>'; 
  $("profileVideos").innerHTML=shorts.map(s=>`<article class="profile-item"><div class="profile-video-icon">▶</div><div><strong>${esc(s.caption||"My Short")}</strong><span>@${esc(s.creator)}</span></div></article>`).join("")||'<p class="empty-state">Your uploaded Shorts will appear here.</p>';
 }
-$("profileForm").addEventListener("submit",e=>{e.preventDefault();const p=readProfile();p.name=$("profileNameInput").value.trim();p.bio=$("profileBioInput").value.trim();if(saveProfile(p)){renderProfile();toast("Profile saved on this device.");}});
+$("profileForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const p=readProfile();
+ const name=$("profileNameInput").value.trim();
+ p.name=name;
+ p.bio=$("profileBioInput").value.trim();
+ if(!saveProfile(p))return;
+ const client=window.fairSupabase;
+ if(client?.auth){
+  const {data:{session}}=await client.auth.getSession();
+  if(session?.user){
+   const {error}=await client.from("profiles").update({full_name:name}).eq("id",session.user.id);
+   if(error){renderProfile();toast("Jina limehifadhiwa kwenye kifaa, lakini Supabase imeshindwa: "+error.message);return;}
+   await client.auth.updateUser({data:{display_name:name}});
+   renderProfile();toast("Profile name saved to your FAIR MUSIC account.");
+   return;
+  }
+ }
+ renderProfile();
+ toast("Profile saved on this device. Sign in to sync your name.");
+});
 $("profilePhotoInput").addEventListener("change",e=>{const file=e.target.files[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Choose an image file.");return;}if(file.size>2*1024*1024){toast("Choose a profile photo smaller than 2 MB.");e.target.value="";return;}const reader=new FileReader();reader.onload=()=>{const p=readProfile();p.photo=reader.result;if(saveProfile(p)){renderProfile();toast("Profile photo updated.");}};reader.readAsDataURL(file);});
 function renderTracks(){renderProfile();const q=($("audioSearch").value||"").trim().toLowerCase();const list=tracks.map((t,i)=>({...t,index:i})).filter(t=>`${t.title} ${t.artist} ${t.genre}`.toLowerCase().includes(q));$("audioTrackList").innerHTML=list.map(t=>trackCard(t,t.index)).join("");$("trackCount").textContent=`${list.length} track${list.length===1?"":"s"}`;$("audioEmpty").classList.toggle("hidden",list.length>0);$("homeTrackList").innerHTML=tracks.slice(0,4).map(t=>trackCard(t,tracks.indexOf(t))).join("");}
 function setCurrent(i,autoplay=true){const t=tracks[i];if(!t)return;if(!t.url){toast("This is a sample track. Upload your own audio to test playback.");return;}currentIndex=i;audio.src=t.url;$("playerTitle").textContent=t.title;$("playerArtist").textContent=t.artist;$("playerCover").src=t.cover;if(autoplay)audio.play().then(()=>$("playPause").textContent="Ⅱ").catch(()=>toast("Tap Play again to allow audio."));}
