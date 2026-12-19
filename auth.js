@@ -16,6 +16,20 @@
       button.disabled = busy;
     });
   };
+  const syncProfile = async (user) => {
+    if (!user?.id || !client?.from) return;
+    const fullName = user.user_metadata?.display_name || user.email?.split("@")[0] || "FAIR MUSIC member";
+    const { error } = await client.from("profiles").upsert({
+      id: user.id,
+      full_name: fullName,
+      email: user.email || null
+    }, { onConflict: "id" });
+    if (error) {
+      console.error("FAIR MUSIC profile sync failed:", error);
+      message("Umeingia, lakini profile haijasawazishwa: " + error.message, "error");
+    }
+  };
+
   const showAccount = (user) => {
     const signedIn = Boolean(user);
     byId("authSignedOut").hidden = signedIn;
@@ -68,6 +82,7 @@
         if (result.error) throw result.error;
         if (result.data.session) {
           showAccount(result.data.user);
+          await syncProfile(result.data.user);
           message("Akaunti imetengenezwa na umeingia.", "success");
         } else {
           message("Ombi la usajili limepokelewa. Fungua email yako uthibitishe akaunti, kisha urudi kuingia.", "success");
@@ -76,6 +91,7 @@
         result = await client.auth.signInWithPassword({ email, password });
         if (result.error) throw result.error;
         showAccount(result.data.user);
+        await syncProfile(result.data.user);
         message("Umeingia kwenye FAIR MUSIC.", "success");
       }
     } catch (error) {
@@ -139,6 +155,9 @@
 
   client.auth.onAuthStateChange((event, session) => {
     showAccount(session?.user || null);
+    if (session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")) {
+      window.setTimeout(() => syncProfile(session.user), 0);
+    }
     if (event === "PASSWORD_RECOVERY") {
       byId("passwordUpdateForm").hidden = false;
       message("Weka password yako mpya hapa chini.", "info");
@@ -151,5 +170,6 @@
       return;
     }
     showAccount(data.session?.user || null);
+    if (data.session?.user) await syncProfile(data.session.user);
   });
 })();
