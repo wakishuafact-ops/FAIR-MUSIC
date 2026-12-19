@@ -22,7 +22,7 @@ function renderProfile(){
  $("profileTrackCount").textContent=tracks.filter(t=>!t.demo).length;
  $("profileVideoCount").textContent=shorts.length;
  $("profileFollowingCount").textContent=followedCreators.size;
- $("profileTracks").innerHTML=tracks.filter(t=>!t.demo).map(t=>`<article class="profile-item"><img src="${esc(t.cover)}" alt=""><div><strong>${esc(t.title)}</strong><span>${esc(t.artist)} · ${esc(t.genre||"Music")}</span></div></article>`).join("")||'<p class="empty-state">Your uploaded songs will appear here.</p>';
+  $("profileTracks").innerHTML=tracks.map((t,i)=>({...t,index:i})).filter(t=>!t.demo).map(t=>`<button type="button" class="profile-item" data-action="playTrack" data-index="${t.index}" style="width:100%;text-align:left;cursor:pointer"><img src="${esc(t.cover)}" alt=""><div><strong>${esc(t.title)}</strong><span>${esc(t.artist)} · ${esc(t.genre||"Music")}</span></div><span aria-hidden="true">▶</span></button>`).join("")||'<p class="empty-state">Your uploaded songs will appear here.</p>'; 
  $("profileVideos").innerHTML=shorts.map(s=>`<article class="profile-item"><div class="profile-video-icon">▶</div><div><strong>${esc(s.caption||"My Short")}</strong><span>@${esc(s.creator)}</span></div></article>`).join("")||'<p class="empty-state">Your uploaded Shorts will appear here.</p>';
 }
 $("profileForm").addEventListener("submit",e=>{e.preventDefault();const p=readProfile();p.name=$("profileNameInput").value.trim();p.bio=$("profileBioInput").value.trim();if(saveProfile(p)){renderProfile();toast("Profile saved on this device.");}});
