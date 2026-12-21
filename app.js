@@ -110,7 +110,7 @@ function renderShorts(){
    <div class="short-gradient"></div><span class="short-top-label">FAIR MUSIC SHORTS</span>
    <div class="short-info"><div class="short-creator">@${esc(s.creator)}</div><div class="short-caption">${esc(s.caption||"")}</div></div>
    <div class="short-actions">
-    <button class="short-action ${likedShorts.has(s.id)?"active":""}" data-short-action="like" data-id="${s.id}" aria-label="Like">♥</button><span class="short-action-label">${s.likes+(likedShorts.has(s.id)?1:0)} likes</span>
+    <button class="short-action ${likedShorts.has(s.id)?"active":""}" data-short-action="like" data-id="${s.id}" aria-label="Like">♥</button><span class="short-action-label">${s.likes||0} likes</span>
     <button class="short-action ${savedShorts.has(s.id)?"active":""}" data-short-action="save" data-id="${s.id}" aria-label="Save">${savedShorts.has(s.id)?"✓":"▣"}</button><span class="short-action-label">${savedShorts.has(s.id)?"Saved":"Save"}</span>
     <button class="short-action" data-short-action="comment" data-id="${s.id}" aria-label="Comment">▤</button><span class="short-action-label">Comment</span>
     <button class="short-action" data-short-action="share" data-id="${s.id}" aria-label="Share">↗</button><span class="short-action-label">Share</span>
