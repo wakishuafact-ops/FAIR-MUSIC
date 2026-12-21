@@ -343,8 +343,9 @@ $("shortCreatorResults").addEventListener("click",e=>{
  const b=e.target.closest("[data-filter-creator]");if(!b)return;
  const id=b.dataset.filterCreator,name=b.dataset.creatorName||"FAIR MUSIC Creator";
  const creatorShorts=shorts.filter(s=>s.userId===id);
- $("shortsFeed").innerHTML=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
- if(creatorShorts.length){const allShorts=shorts;shorts=creatorShorts;renderShorts();shorts=allShorts;}
+ const profileHeader=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
+ if(creatorShorts.length){const allShorts=shorts;shorts=creatorShorts;renderShorts();shorts=allShorts; $("shortsFeed").insertAdjacentHTML("afterbegin",profileHeader);}
+ else $("shortsFeed").innerHTML=profileHeader;
  $("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
 });
 function stopShortCamera(){
