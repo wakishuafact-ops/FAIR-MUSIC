@@ -296,6 +296,7 @@ async function loadCloudMedia(){
   }
   renderTracks();
   renderShorts();
+  renderShortSoundResults();
 }
 
 /* Shorts discovery, sound selection and direct music-backed recording. */
@@ -310,13 +311,25 @@ function chooseShortSound(id){
  if(!track)return toast("Wimbo huu haupatikani kwa matumizi ya kurekodi.");
  chosenShortSound=track;
  $("selectedShortSound").textContent="Selected sound: "+track.title+" — "+track.artist;
- if(shortMusicElement){shortMusicElement.pause();shortMusicElement.src="";}
- toast("Wimbo umechaguliwa. Sasa rekodi Short yako.");
+ if(shortMusicElement){shortMusicElement.pause();shortMusicElement.src="";shortMusicElement=null;}
+ $("shortRecordStatus").textContent="Wimbo umechaguliwa. Tunafungua kamera...";
+ $("shortRecorder").scrollIntoView({behavior:"smooth",block:"center"});
+ toast("Wimbo umechaguliwa. Fungua kamera kisha bonyeza kitufe chekundu kurekodi.");
+ startShortCamera();
 }
 $("shortSoundSearch").addEventListener("input",renderShortSoundResults);
 $("shortSoundResults").addEventListener("click",e=>{const b=e.target.closest("[data-pick-sound]");if(b)chooseShortSound(b.dataset.pickSound);});
 $("clearShortSound").addEventListener("click",()=>{chosenShortSound=null;$("selectedShortSound").textContent="No song selected. You can record with your camera microphone.";});
-function renderCreatorSearch(q){
+let creatorSearchRequest=0;
+async function renderCreatorSearch(q){
+ const term=q.trim();
+ if(!term){$("shortCreatorResults").innerHTML="";return;}
+ const request=++creatorSearchRequest;
+ $("shortCreatorResults").innerHTML='<p class="notice">Searching FAIR MUSIC creators...</p>';
+ const client=window.fairSupabase;
+ let matches=[];
+ if(client){
+  const {data,error}=await client.from("profiles").select("id,full_name").ilike("full_name","%"+term.replace(/[%_]/g,"\\function renderCreatorSearch(q){
  const term=q.trim().toLowerCase();
  if(!term){$("shortCreatorResults").innerHTML="";return;}
  const localMatches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term)&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()];
@@ -344,7 +357,46 @@ $("startShortCamera").addEventListener("click",async()=>{
   $("recordShortNow").disabled=false;
   $("shortRecordStatus").textContent=chosenShortSound?"Camera ready. Recording will include "+chosenShortSound.title+".":"Camera ready. Recording will use your microphone.";
  }catch(err){$("shortRecordStatus").textContent="Camera/microphone permission needed: "+(err.message||"Could not start camera.");}
+});")+"%").limit(8);
+  if(!error)matches=(data||[]).filter(p=>p.id&&p.full_name).map(p=>({id:p.id,name:p.full_name}));
+  else console.warn("FAIR MUSIC creator search:",error.message);
+ }
+ if(request!==creatorSearchRequest)return;
+ if(!matches.length){
+  matches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term.toLowerCase())&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()].slice(0,8);
+ }
+ $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}" data-creator-name="${esc(p.name)}"><span><strong>${esc(p.name)}</strong><small>Open creator profile and Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No matching creator found. Try another name.</p>';
+}
+$("shortCreatorSearch").addEventListener("input",e=>renderCreatorSearch(e.target.value));
+$("shortCreatorResults").addEventListener("click",e=>{
+ const all=e.target.closest("#showAllShorts");
+ if(all){loadCloudMedia();$("shortCreatorSearch").value="";return;}
+ const b=e.target.closest("[data-filter-creator]");if(!b)return;
+ const id=b.dataset.filterCreator,name=b.dataset.creatorName||"FAIR MUSIC Creator";
+ const creatorShorts=shorts.filter(s=>s.userId===id);
+ $("shortsFeed").innerHTML=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
+ if(creatorShorts.length){
+  const saved=shorts;shorts=creatorShorts;renderShorts();shorts=saved;
+ }else{
+  $("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
+ }
+ if(creatorShorts.length)$("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
 });
+function stopShortCamera(){
+ if(shortCameraStream){shortCameraStream.getTracks().forEach(t=>t.stop());shortCameraStream=null;}
+ $("shortRecordPreview").srcObject=null;$("recordShortNow").disabled=true;
+}
+async function startShortCamera(){
+ try{
+  stopShortCamera();
+  shortCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:true});
+  $("shortRecordPreview").srcObject=shortCameraStream;
+  await $("shortRecordPreview").play();
+  $("recordShortNow").disabled=false;
+  $("shortRecordStatus").textContent=chosenShortSound?"Camera ready. Recording will include "+chosenShortSound.title+" and your microphone.":"Camera ready. Recording will use your microphone.";
+ }catch(err){$("shortRecordStatus").textContent="Camera/microphone permission needed: "+(err.message||"Could not start camera.");}
+}
+$("startShortCamera").addEventListener("click",startShortCamera);
 $("recordShortNow").addEventListener("click",async()=>{
  if(shortRecorder?.state==="recording"){shortRecorder.stop();return;}
  if(!shortCameraStream)return toast("Start camera first.");
@@ -353,13 +405,18 @@ $("recordShortNow").addEventListener("click",async()=>{
   const videoTracks=shortCameraStream.getVideoTracks();
   let audioTracks=shortCameraStream.getAudioTracks();
   if(chosenShortSound){
-   shortMusicElement=new Audio();shortMusicElement.crossOrigin="anonymous";shortMusicElement.src=chosenShortSound.url;shortMusicElement.loop=true;shortMusicElement.volume=1;
+   shortMusicElement=new Audio();shortMusicElement.crossOrigin="anonymous";shortMusicElement.src=chosenShortSound.url;shortMusicElement.loop=true;shortMusicElement.volume=0.85;
    shortAudioContext=new (window.AudioContext||window.webkitAudioContext)();
-   const source=shortAudioContext.createMediaElementSource(shortMusicElement);
    const destination=shortAudioContext.createMediaStreamDestination();
-   source.connect(destination);source.connect(shortAudioContext.destination);
+   const musicSource=shortAudioContext.createMediaElementSource(shortMusicElement);
+   const micStream=new MediaStream(shortCameraStream.getAudioTracks());
+   const micSource=shortAudioContext.createMediaStreamSource(micStream);
+   const musicGain=shortAudioContext.createGain();musicGain.gain.value=0.85;
+   const micGain=shortAudioContext.createGain();micGain.gain.value=1;
+   musicSource.connect(musicGain).connect(destination);
+   micSource.connect(micGain).connect(destination);
+   musicSource.connect(shortAudioContext.destination);
    await shortAudioContext.resume();
-   await shortMusicElement.play();
    audioTracks=destination.stream.getAudioTracks();
   }
   const mixedStream=new MediaStream([...videoTracks,...audioTracks]);
@@ -380,7 +437,9 @@ $("recordShortNow").addEventListener("click",async()=>{
    if(shortAudioContext){await shortAudioContext.close();shortAudioContext=null;}
    stopShortCamera();
   };
-  shortRecorder.start();$("recordShortNow").classList.add("recording");$("recordShortNow").querySelector("span").style.borderRadius="5px";
+  shortRecorder.start();
+  if(chosenShortSound&&shortMusicElement)await shortMusicElement.play();
+  $("recordShortNow").classList.add("recording");$("recordShortNow").querySelector("span").style.borderRadius="5px";
   $("shortRecordStatus").textContent="Recording... Press the red button again to stop.";
  }catch(err){$("shortRecordStatus").textContent="Recording could not start: "+(err.message||"Browser error.");if(shortMusicElement)shortMusicElement.pause();if(shortAudioContext){await shortAudioContext.close();shortAudioContext=null;}}
 });
