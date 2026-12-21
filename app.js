@@ -334,61 +334,18 @@ async function renderCreatorSearch(q){
   else console.warn("FAIR MUSIC creator search:",error.message);
  }
  if(request!==creatorSearchRequest)return;
- if(!matches.length){
-  matches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term.toLowerCase())&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()].slice(0,8);
- }
+ if(!matches.length)matches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term.toLowerCase())&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()].slice(0,8);
  $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}" data-creator-name="${esc(p.name)}"><span><strong>${esc(p.name)}</strong><small>Open creator profile and Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No matching creator found. Try another name.</p>';
 }
 $("shortCreatorSearch").addEventListener("input",e=>renderCreatorSearch(e.target.value));
 $("shortCreatorResults").addEventListener("click",e=>{
- const all=e.target.closest("#showAllShorts");
- if(all){loadCloudMedia();$("shortCreatorSearch").value="";return;}
+ if(e.target.closest("#showAllShorts")){loadCloudMedia();$("shortCreatorSearch").value="";return;}
  const b=e.target.closest("[data-filter-creator]");if(!b)return;
  const id=b.dataset.filterCreator,name=b.dataset.creatorName||"FAIR MUSIC Creator";
  const creatorShorts=shorts.filter(s=>s.userId===id);
  $("shortsFeed").innerHTML=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
- if(creatorShorts.length){
-  const allShorts=shorts;shorts=creatorShorts;renderShorts();shorts=allShorts;
- }
+ if(creatorShorts.length){const allShorts=shorts;shorts=creatorShorts;renderShorts();shorts=allShorts;}
  $("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
-});
-function stopShortCamera(){
- if(shortCameraStream){shortCameraStream.getTracks().forEach(t=>t.stop());shortCameraStream=null;}
- $("shortRecordPreview").srcObject=null;$("recordShortNow").disabled=true;
-}
-$("startShortCamera").addEventListener("click",async()=>{
- try{
-  stopShortCamera();
-  shortCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:!chosenShortSound});
-  $("shortRecordPreview").srcObject=shortCameraStream;
-  await $("shortRecordPreview").play();
-  $("recordShortNow").disabled=false;
-  $("shortRecordStatus").textContent=chosenShortSound?"Camera ready. Recording will include "+chosenShortSound.title+".":"Camera ready. Recording will use your microphone.";
- }catch(err){$("shortRecordStatus").textContent="Camera/microphone permission needed: "+(err.message||"Could not start camera.");}
-});")+"%").limit(8);
-  if(!error)matches=(data||[]).filter(p=>p.id&&p.full_name).map(p=>({id:p.id,name:p.full_name}));
-  else console.warn("FAIR MUSIC creator search:",error.message);
- }
- if(request!==creatorSearchRequest)return;
- if(!matches.length){
-  matches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term.toLowerCase())&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()].slice(0,8);
- }
- $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}" data-creator-name="${esc(p.name)}"><span><strong>${esc(p.name)}</strong><small>Open creator profile and Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No matching creator found. Try another name.</p>';
-}
-$("shortCreatorSearch").addEventListener("input",e=>renderCreatorSearch(e.target.value));
-$("shortCreatorResults").addEventListener("click",e=>{
- const all=e.target.closest("#showAllShorts");
- if(all){loadCloudMedia();$("shortCreatorSearch").value="";return;}
- const b=e.target.closest("[data-filter-creator]");if(!b)return;
- const id=b.dataset.filterCreator,name=b.dataset.creatorName||"FAIR MUSIC Creator";
- const creatorShorts=shorts.filter(s=>s.userId===id);
- $("shortsFeed").innerHTML=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
- if(creatorShorts.length){
-  const saved=shorts;shorts=creatorShorts;renderShorts();shorts=saved;
- }else{
-  $("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
- }
- if(creatorShorts.length)$("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
 });
 function stopShortCamera(){
  if(shortCameraStream){shortCameraStream.getTracks().forEach(t=>t.stop());shortCameraStream=null;}
