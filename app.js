@@ -83,7 +83,6 @@ function renderShorts(){
     <button class="short-action ${likedShorts.has(s.id)?"active":""}" data-short-action="like" data-id="${s.id}" aria-label="Like">♥</button><span class="short-action-label">${s.likes+(likedShorts.has(s.id)?1:0)} likes</span>
     <button class="short-action" data-short-action="comment" data-id="${s.id}" aria-label="Comment">▤</button><span class="short-action-label">Comment</span>
     <button class="short-action" data-short-action="share" data-id="${s.id}" aria-label="Share">↗</button><span class="short-action-label">Share</span>
-    <button class="short-action" data-short-action="email" data-id="${s.id}" aria-label="Share by email">✉</button><span class="short-action-label">Email</span>
     <button class="short-action ${followedCreators.has(s.creator)?"following":""}" data-short-action="follow" data-id="${s.id}" data-creator="${esc(s.creator)}" aria-label="Follow creator">${followedCreators.has(s.creator)?"✓":"＋"}</button><span class="short-action-label">${followedCreators.has(s.creator)?"Following":"Follow"}</span>
    </div>
   </article><section class="short-comments hidden" id="comments-${s.id}"><h3>Comments</h3><div class="comment-list" id="commentList-${s.id}">${s.comments.map(c=>`<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`).join("")||"<p>No comments yet. Be the first.</p>"}</div><form class="comment-form" data-comment-form="${s.id}"><input name="comment" maxlength="240" placeholder="Write a comment..." required><button type="submit">Post</button></form></section>`).join("");
@@ -92,12 +91,38 @@ function showShortUpload(){openPage("Shorts");$("shortUploadPanel").classList.re
 $("openShortUpload").addEventListener("click",showShortUpload);
 $("emptyCreateShort").addEventListener("click",showShortUpload);
 $("closeShortUpload").addEventListener("click",()=>$("shortUploadPanel").classList.add("hidden"));
-$("shortUploadForm").addEventListener("submit",async e=>{e.preventDefault();const file=$("shortVideoFile").files[0];if(!file)return toast("Choose a video file first.");if(!file.type.startsWith("video/"))return toast("The selected file is not a video.");const client=window.fairSupabase;const {data:{session}}=await client.auth.getSession();if(!session?.user)return toast("Jisajili au ingia kwenye Profile kabla ya kupakia Short.");const userId=session.user.id;const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");const path=userId+"/"+crypto.randomUUID()+"."+ext;toast("Tunapakia Short kwenye cloud...");const upload=await client.storage.from("fair-music-shorts").upload(path,file,{contentType:file.type||"video/mp4",upsert:false});if(upload.error)return toast("Video upload imeshindwa: "+upload.error.message);const url=client.storage.from("fair-music-shorts").getPublicUrl(path).data.publicUrl;const row={user_id:userId,creator:$("shortCreator").value.trim(),caption:$("shortCaption").value.trim(),video_path:path};const saved=await client.from("fair_music_shorts").insert(row).select().single();if(saved.error){await client.storage.from("fair-music-shorts").remove([path]);return toast("Database imeshindwa kuhifadhi Short: "+saved.error.message);}shorts.unshift({id:saved.data.id,creator:saved.data.creator,caption:saved.data.caption,url,likes:saved.data.likes_count||0,comments:[]});$("shortUploadForm").reset();$("shortUploadPanel").classList.add("hidden");renderShorts();toast("Short imehifadhiwa kwenye FAIR MUSIC cloud.");window.scrollTo({top:0,behavior:"smooth"});});
+$("shortUploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=$("shortVideoFile").files[0];
+ if(!file)return toast("Choose a video file first.");
+ if(!file.type.startsWith("video/"))return toast("The selected file is not a video.");
+ const client=window.fairSupabase;
+ if(!client?.auth)return toast("FAIR MUSIC cloud haijaunganishwa. Refresh ukurasa ujaribu tena.");
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.user)return toast("Jisajili au ingia kwenye Profile kabla ya kupakia Short.");
+  const userId=session.user.id;
+  const creator=$("shortCreator").value.trim()||session.user.user_metadata?.display_name||session.user.email?.split("@")[0]||"FAIR MUSIC Creator";
+  const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const path=userId+"/"+crypto.randomUUID()+"."+ext;
+  toast("Tunapakia Short kwenye cloud...");
+  const bucket=client.storage.from("fair-music-shorts");
+  const upload=await bucket.upload(path,file,{contentType:file.type||"video/mp4",upsert:false});
+  if(upload.error)throw upload.error;
+  const url=bucket.getPublicUrl(path).data.publicUrl;
+  const saved=await client.from("short_videos").insert({user_id:userId,caption:$("shortCaption").value.trim(),video_url:url}).select("id,user_id,caption,video_url,created_at").single();
+  if(saved.error){await bucket.remove([path]);throw saved.error;}
+  shorts.unshift({id:saved.data.id,creator,caption:saved.data.caption||"",url:saved.data.video_url,likes:0,comments:[]});
+  $("shortUploadForm").reset();$("shortUploadPanel").classList.add("hidden");renderShorts();
+  toast("Short imehifadhiwa kwenye FAIR MUSIC cloud.");
+  window.scrollTo({top:0,behavior:"smooth"});
+ }catch(err){toast("Short haijahifadhiwa: "+(err?.message||"Kuna hitilafu. Jaribu tena."));}
+});
 $("shortsFeed").addEventListener("click",async e=>{const b=e.target.closest("[data-short-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.shortAction,s=shorts.find(x=>x.id===id);if(!s)return;
  if(action==="like"){likedShorts.has(id)?likedShorts.delete(id):likedShorts.add(id);renderShorts();toast(likedShorts.has(id)?"You liked this Short":"Like removed");}
  if(action==="follow"){const name=b.dataset.creator;followedCreators.has(name)?followedCreators.delete(name):followedCreators.add(name);saveFollowedCreators();renderShorts();toast(followedCreators.has(name)?`Following ${name}`:`Unfollowed ${name}`);}
  if(action==="comment"){const panel=$("comments-"+id);panel.classList.toggle("hidden");}
- if(action==="email"){const shareUrl="https://wakishuafact-ops.github.io/FAIR-MUSIC/";const subject=encodeURIComponent("FAIR MUSIC Short by "+s.creator);const body=encodeURIComponent("Watch "+s.creator+" on FAIR MUSIC: "+shareUrl);window.location.href="mailto:?subject="+subject+"&body="+body;}
  if(action==="share"){const shareUrl="https://wakishuafact-ops.github.io/FAIR-MUSIC/";const shareData={title:"FAIR MUSIC Short",text:`Watch ${s.creator}'s Short on FAIR MUSIC: ${shareUrl}`};try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.text);toast("Share link copied.");}else{toast("Sharing is not supported in this browser.");}}catch(err){if(err.name!=="AbortError")toast("Could not share this Short.");}}
 });
 $("shortsFeed").addEventListener("submit",e=>{const form=e.target.closest("[data-comment-form]");if(!form)return;e.preventDefault();const id=form.dataset.commentForm,s=shorts.find(x=>x.id===id),value=new FormData(form).get("comment").trim();if(!s||!value)return;s.comments.push({name:"You",text:value});renderShorts();$("comments-"+id).classList.remove("hidden");toast("Comment added on this device.");});
@@ -106,11 +131,11 @@ async function loadCloudMedia(){
  const {data:{session}}=await client.auth.getSession();if(!session?.user)return;
  const [trackResult,shortResult]=await Promise.all([
   client.from("fair_music_tracks").select("*").order("created_at",{ascending:false}),
-  client.from("fair_music_shorts").select("*").order("created_at",{ascending:false})
+  client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false})
  ]);
  if(!trackResult.error){const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist,genre:t.genre,plays:"FAIR MUSIC",cover:t.cover_path?client.storage.from("fair-music-covers").getPublicUrl(t.cover_path).data.publicUrl:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:client.storage.from("fair-music-audio").getPublicUrl(t.audio_path).data.publicUrl,demo:false}));tracks=[...cloud,...demoTracks];}
  else toast("Nyimbo hazijapakiwa: "+trackResult.error.message);
- if(!shortResult.error){shorts=shortResult.data.map(v=>({id:v.id,creator:v.creator,caption:v.caption,url:client.storage.from("fair-music-shorts").getPublicUrl(v.video_path).data.publicUrl,likes:v.likes_count||0,comments:[]}));}
+ if(!shortResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";shorts=shortResult.data.map(v=>({id:v.id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));}
  else toast("Shorts hazijapakiwa: "+shortResult.error.message);
  renderTracks();renderShorts();
 }
