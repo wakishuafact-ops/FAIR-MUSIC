@@ -249,36 +249,56 @@ $("shortsFeed").addEventListener("submit",async e=>{
  }catch(err){toast("Comment haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
 });
 async function loadCloudMedia(){
- const client=window.fairSupabase;if(!client?.auth)return;
- const {data:{session}}=await client.auth.getSession();if(!session?.user)return;
- const [trackResult,shortResult]=await Promise.all([
-  client.from("songs").select("id,artist_id,title,genre,audio_url,plays,created_at").order("created_at",{ascending:false}),
-  client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false})
- ]);
- if(!trackResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Artist";const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:"FAIR MUSIC Artist",genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));tracks=[...cloud,...demoTracks];}
- else toast("Nyimbo hazijapakiwa: "+trackResult.error.message);
- if(!shortResult.error){
-  const currentUser=(await client.auth.getUser()).data.user;
-  const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
-  shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
-  const [likeRows,commentRows,saveRows,followRows]=await Promise.all([
-   client.from("short_likes").select("id,short_id,user_id"),
-   client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true}),
-   client.from("short_saves").select("id,short_id,user_id").eq("user_id",currentUser.id),
-   client.from("user_follows").select("id,follower_id,following_id").eq("follower_id",currentUser.id)
+  const client=window.fairSupabase;
+  if(!client?.auth)return;
+  let currentUser=null;
+  try{
+   const {data:{session},error}=await client.auth.getSession();
+   if(error)throw error;
+   currentUser=session?.user||null;
+  }catch(err){
+   console.warn("FAIR MUSIC session check:",err?.message||err);
+  }
+  const [trackResult,shortResult]=await Promise.all([
+   client.from("songs").select("id,artist_id,title,genre,audio_url,plays,created_at").order("created_at",{ascending:false}),
+   client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false})
   ]);
-  if(!likeRows.error){
-   likedShorts=new Set(likeRows.data.filter(x=>x.user_id===currentUser?.id).map(x=>x.short_id));
-   const counts=new Map();likeRows.data.forEach(x=>counts.set(x.short_id,(counts.get(x.short_id)||0)+1));
-   shorts.forEach(x=>x.likes=counts.get(x.id)||0);
-  }else toast("Likes hazijapakiwa: "+likeRows.error.message);
-  if(!commentRows.error){
-   const names=new Map();
-   shorts.forEach(x=>x.comments=commentRows.data.filter(c=>c.short_id===x.id).map(c=>({name:c.user_id===currentUser?.id?ownName:"Member",text:c.comment})));
-  }else toast("Comments hazijapakiwa: "+commentRows.error.message);
-  if(!saveRows.error)savedShorts=new Set(saveRows.data.map(x=>x.short_id));else toast("Saved Shorts hazijapakiwa: "+saveRows.error.message);
-  if(!followRows.error)followedUserIds=new Set(followRows.data.map(x=>x.following_id));else toast("Following haijapakiwa: "+followRows.error.message);
- }else toast("Shorts hazijapakiwa: "+shortResult.error.message);
+  if(!trackResult.error){
+   const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Artist";
+   const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:"FAIR MUSIC Artist",genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));
+   tracks=[...cloud,...demoTracks];
+  }else console.warn("FAIR MUSIC songs load:",trackResult.error.message);
+  if(!shortResult.error){
+   const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
+   shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
+   likedShorts=new Set();savedShorts=new Set();followedUserIds=new Set();
+   if(currentUser){
+    const [likeRows,commentRows,saveRows,followRows]=await Promise.all([
+     client.from("short_likes").select("id,short_id,user_id"),
+     client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true}),
+     client.from("short_saves").select("id,short_id,user_id").eq("user_id",currentUser.id),
+     client.from("user_follows").select("id,follower_id,following_id").eq("follower_id",currentUser.id)
+    ]);
+    if(!likeRows.error){
+     likedShorts=new Set(likeRows.data.filter(x=>x.user_id===currentUser.id).map(x=>x.short_id));
+     const counts=new Map();likeRows.data.forEach(x=>counts.set(x.short_id,(counts.get(x.short_id)||0)+1));
+     shorts.forEach(x=>x.likes=counts.get(x.id)||0);
+    }else console.warn("FAIR MUSIC likes load:",likeRows.error.message);
+    if(!commentRows.error){
+     shorts.forEach(x=>x.comments=commentRows.data.filter(v=>v.short_id===x.id).map(v=>({name:v.user_id===currentUser.id?ownName:"Member",text:v.comment})));
+    }else console.warn("FAIR MUSIC comments load:",commentRows.error.message);
+    if(!saveRows.error)savedShorts=new Set(saveRows.data.map(x=>x.short_id));
+    else console.warn("FAIR MUSIC saves load:",saveRows.error.message);
+    if(!followRows.error)followedUserIds=new Set(followRows.data.map(x=>x.following_id));
+    else console.warn("FAIR MUSIC follows load:",followRows.error.message);
+   }
+  }else{
+   console.error("FAIR MUSIC Shorts load failed:",shortResult.error);
+   toast("Shorts hazijapakiwa: "+shortResult.error.message);
+  }
+  renderTracks();
+  renderShorts();
+}
  renderTracks();renderShorts();
 }
 renderTracks();renderShorts();
