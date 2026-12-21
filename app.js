@@ -92,7 +92,7 @@ audio.addEventListener("timeupdate",()=>{$("currentTime").textContent=formatTime
 $("seekBar").addEventListener("input",()=>{if(audio.duration)audio.currentTime=audio.duration*Number($("seekBar").value)/100;});
 audio.addEventListener("ended",()=>{if(currentIndex<tracks.length-1)setCurrent(currentIndex+1);else $("playPause").textContent="▶";});
 
-let shorts=[],shortUrls=[],followedCreators=new Set(JSON.parse(localStorage.getItem("fairMusicFollowedCreators")||"[]")),likedShorts=new Set();
+let shorts=[],shortUrls=[],followedCreators=new Set(JSON.parse(localStorage.getItem("fairMusicFollowedCreators")||"[]")),followedUserIds=new Set(),savedShorts=new Set(),likedShorts=new Set();
 function saveFollowedCreators(){try{localStorage.setItem("fairMusicFollowedCreators",JSON.stringify([...followedCreators]));}catch(e){toast("Could not save Following on this device.");}}
 function openPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));const page=$(name.toLowerCase()+"Page");if(page)page.classList.add("active");document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("selected",n.dataset.page===name));window.scrollTo({top:0,behavior:"smooth"});}
 document.querySelectorAll("[data-page]").forEach(el=>el.addEventListener("click",e=>{e.preventDefault();openPage(el.dataset.page);}));
@@ -111,9 +111,10 @@ function renderShorts(){
    <div class="short-info"><div class="short-creator">@${esc(s.creator)}</div><div class="short-caption">${esc(s.caption||"")}</div></div>
    <div class="short-actions">
     <button class="short-action ${likedShorts.has(s.id)?"active":""}" data-short-action="like" data-id="${s.id}" aria-label="Like">♥</button><span class="short-action-label">${s.likes+(likedShorts.has(s.id)?1:0)} likes</span>
+    <button class="short-action ${savedShorts.has(s.id)?"active":""}" data-short-action="save" data-id="${s.id}" aria-label="Save">${savedShorts.has(s.id)?"✓":"▣"}</button><span class="short-action-label">${savedShorts.has(s.id)?"Saved":"Save"}</span>
     <button class="short-action" data-short-action="comment" data-id="${s.id}" aria-label="Comment">▤</button><span class="short-action-label">Comment</span>
     <button class="short-action" data-short-action="share" data-id="${s.id}" aria-label="Share">↗</button><span class="short-action-label">Share</span>
-    <button class="short-action ${followedCreators.has(s.creator)?"following":""}" data-short-action="follow" data-id="${s.id}" data-creator="${esc(s.creator)}" aria-label="Follow creator">${followedCreators.has(s.creator)?"✓":"＋"}</button><span class="short-action-label">${followedCreators.has(s.creator)?"Following":"Follow"}</span>
+    <button class="short-action ${followedUserIds.has(s.userId)?"following":""}" data-short-action="follow" data-id="${s.id}" data-creator="${esc(s.creator)}" aria-label="Follow creator" ${!s.userId?"disabled":""}>${followedUserIds.has(s.userId)?"✓":"＋"}</button><span class="short-action-label">${followedUserIds.has(s.userId)?"Following":"Follow"}</span>
    </div>
   </article><section class="short-comments hidden" id="comments-${s.id}"><h3>Comments</h3><div class="comment-list" id="commentList-${s.id}">${s.comments.map(c=>`<p><b>${esc(c.name)}:</b> ${esc(c.text)}</p>`).join("")||"<p>No comments yet. Be the first.</p>"}</div><form class="comment-form" data-comment-form="${s.id}"><input name="comment" maxlength="240" placeholder="Write a comment..." required><button type="submit">Post</button></form></section>`).join("");
 }
@@ -171,8 +172,42 @@ $("shortsFeed").addEventListener("click",async e=>{const b=e.target.closest("[da
    renderShorts();
   }catch(err){toast("Like haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
  }
- if(action==="follow"){const name=b.dataset.creator;followedCreators.has(name)?followedCreators.delete(name):followedCreators.add(name);saveFollowedCreators();renderShorts();toast(followedCreators.has(name)?`Following ${name}`:`Unfollowed ${name}`);}
+ if(action==="follow"){
+  const client=window.fairSupabase;
+  try{
+   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+   if(!session?.user)return toast("Ingia kwenye akaunti kabla ya kufollow.");
+   if(!s.userId||s.userId===session.user.id)return toast("Huwezi kujifollow mwenyewe.");
+   const exists=await client.from("user_follows").select("id").eq("follower_id",session.user.id).eq("following_id",s.userId).limit(1).maybeSingle();
+   if(exists.error)throw exists.error;
+   if(exists.data){
+    const removed=await client.from("user_follows").delete().eq("id",exists.data.id);if(removed.error)throw removed.error;
+    followedUserIds.delete(s.userId);toast("Umeacha kumfuatilia creator.");
+   }else{
+    const added=await client.from("user_follows").insert({follower_id:session.user.id,following_id:s.userId});if(added.error)throw added.error;
+    followedUserIds.add(s.userId);toast("Unamfuatilia creator sasa.");
+   }
+   renderShorts();renderProfile();
+  }catch(err){toast("Follow haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
+ }
  if(action==="comment"){const panel=$("comments-"+id);panel.classList.toggle("hidden");}
+ if(action==="save"){
+  const client=window.fairSupabase;
+  try{
+   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+   if(!session?.user)return toast("Ingia kwenye akaunti kabla ya kuhifadhi Short.");
+   const existing=await client.from("short_saves").select("id").eq("short_id",id).eq("user_id",session.user.id).limit(1).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(existing.data){
+    const removed=await client.from("short_saves").delete().eq("id",existing.data.id);if(removed.error)throw removed.error;
+    savedShorts.delete(id);toast("Short imeondolewa kwenye Saved.");
+   }else{
+    const added=await client.from("short_saves").insert({short_id:id,user_id:session.user.id});if(added.error)throw added.error;
+    savedShorts.add(id);toast("Short imehifadhiwa kwenye Saved.");
+   }
+   renderShorts();
+  }catch(err){toast("Save haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
+ }
  if(action==="save"){
   const client=window.fairSupabase;
   try{
@@ -225,10 +260,12 @@ async function loadCloudMedia(){
  if(!shortResult.error){
   const currentUser=(await client.auth.getUser()).data.user;
   const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
-  shorts=shortResult.data.map(v=>({id:v.id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
-  const [likeRows,commentRows]=await Promise.all([
+  shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
+  const [likeRows,commentRows,saveRows,followRows]=await Promise.all([
    client.from("short_likes").select("id,short_id,user_id"),
-   client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true})
+   client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true}),
+   client.from("short_saves").select("id,short_id,user_id").eq("user_id",currentUser.id),
+   client.from("user_follows").select("id,follower_id,following_id").eq("follower_id",currentUser.id)
   ]);
   if(!likeRows.error){
    likedShorts=new Set(likeRows.data.filter(x=>x.user_id===currentUser?.id).map(x=>x.short_id));
@@ -239,6 +276,8 @@ async function loadCloudMedia(){
    const names=new Map();
    shorts.forEach(x=>x.comments=commentRows.data.filter(c=>c.short_id===x.id).map(c=>({name:c.user_id===currentUser?.id?ownName:"Member",text:c.comment})));
   }else toast("Comments hazijapakiwa: "+commentRows.error.message);
+  if(!saveRows.error)savedShorts=new Set(saveRows.data.map(x=>x.short_id));else toast("Saved Shorts hazijapakiwa: "+saveRows.error.message);
+  if(!followRows.error)followedUserIds=new Set(followRows.data.map(x=>x.following_id));else toast("Following haijapakiwa: "+followRows.error.message);
  }else toast("Shorts hazijapakiwa: "+shortResult.error.message);
  renderTracks();renderShorts();
 }
