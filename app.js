@@ -150,12 +150,47 @@ $("shortUploadForm").addEventListener("submit",async e=>{
  }catch(err){toast("Short haijahifadhiwa: "+(err?.message||"Kuna hitilafu. Jaribu tena."));}
 });
 $("shortsFeed").addEventListener("click",async e=>{const b=e.target.closest("[data-short-action]");if(!b)return;const id=b.dataset.id,action=b.dataset.shortAction,s=shorts.find(x=>x.id===id);if(!s)return;
- if(action==="like"){likedShorts.has(id)?likedShorts.delete(id):likedShorts.add(id);renderShorts();toast(likedShorts.has(id)?"You liked this Short":"Like removed");}
+ if(action==="like"){
+  const client=window.fairSupabase;
+  try{
+   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+   if(!session?.user)return toast("Ingia kwenye akaunti kabla ya kulike Short.");
+   const existing=await client.from("short_likes").select("id").eq("short_id",id).eq("user_id",session.user.id).limit(1).maybeSingle();
+   if(existing.error)throw existing.error;
+   if(existing.data){
+    const removed=await client.from("short_likes").delete().eq("id",existing.data.id);
+    if(removed.error)throw removed.error;
+    likedShorts.delete(id);s.likes=Math.max(0,(s.likes||0)-1);
+    toast("Like imeondolewa.");
+   }else{
+    const added=await client.from("short_likes").insert({short_id:id,user_id:session.user.id});
+    if(added.error)throw added.error;
+    likedShorts.add(id);s.likes=(s.likes||0)+1;
+    toast("Ume-like Short.");
+   }
+   renderShorts();
+  }catch(err){toast("Like haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
+ }
  if(action==="follow"){const name=b.dataset.creator;followedCreators.has(name)?followedCreators.delete(name):followedCreators.add(name);saveFollowedCreators();renderShorts();toast(followedCreators.has(name)?`Following ${name}`:`Unfollowed ${name}`);}
  if(action==="comment"){const panel=$("comments-"+id);panel.classList.toggle("hidden");}
  if(action==="share"){const shareUrl="https://wakishuafact-ops.github.io/FAIR-MUSIC/";const shareData={title:"FAIR MUSIC Short",text:`Watch ${s.creator}'s Short on FAIR MUSIC: ${shareUrl}`};try{if(navigator.share){await navigator.share(shareData);}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.text);toast("Share link copied.");}else{toast("Sharing is not supported in this browser.");}}catch(err){if(err.name!=="AbortError")toast("Could not share this Short.");}}
 });
-$("shortsFeed").addEventListener("submit",e=>{const form=e.target.closest("[data-comment-form]");if(!form)return;e.preventDefault();const id=form.dataset.commentForm,s=shorts.find(x=>x.id===id),value=new FormData(form).get("comment").trim();if(!s||!value)return;s.comments.push({name:"You",text:value});renderShorts();$("comments-"+id).classList.remove("hidden");toast("Comment added on this device.");});
+$("shortsFeed").addEventListener("submit",async e=>{
+ const form=e.target.closest("[data-comment-form]");if(!form)return;e.preventDefault();
+ const id=form.dataset.commentForm,s=shorts.find(x=>x.id===id),value=String(new FormData(form).get("comment")||"").trim();
+ if(!s||!value)return;
+ const client=window.fairSupabase;
+ try{
+  const {data:{session},error}=await client.auth.getSession();if(error)throw error;
+  if(!session?.user)return toast("Ingia kwenye akaunti kabla ya kutoa comment.");
+  const saved=await client.from("short_comments").insert({short_id:id,user_id:session.user.id,comment:value}).select("id,short_id,user_id,comment,created_at").single();
+  if(saved.error)throw saved.error;
+  const name=session.user.user_metadata?.display_name||session.user.email?.split("@")[0]||"Member";
+  s.comments.push({name,text:saved.data.comment});
+  renderShorts();const panel=$("comments-"+id);if(panel)panel.classList.remove("hidden");
+  toast("Comment imehifadhiwa.");
+ }catch(err){toast("Comment haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
+});
 async function loadCloudMedia(){
  const client=window.fairSupabase;if(!client?.auth)return;
  const {data:{session}}=await client.auth.getSession();if(!session?.user)return;
@@ -165,8 +200,24 @@ async function loadCloudMedia(){
  ]);
  if(!trackResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Artist";const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:"FAIR MUSIC Artist",genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));tracks=[...cloud,...demoTracks];}
  else toast("Nyimbo hazijapakiwa: "+trackResult.error.message);
- if(!shortResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";shorts=shortResult.data.map(v=>({id:v.id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));}
- else toast("Shorts hazijapakiwa: "+shortResult.error.message);
+ if(!shortResult.error){
+  const currentUser=(await client.auth.getUser()).data.user;
+  const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
+  shorts=shortResult.data.map(v=>({id:v.id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
+  const [likeRows,commentRows]=await Promise.all([
+   client.from("short_likes").select("id,short_id,user_id"),
+   client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true})
+  ]);
+  if(!likeRows.error){
+   likedShorts=new Set(likeRows.data.filter(x=>x.user_id===currentUser?.id).map(x=>x.short_id));
+   const counts=new Map();likeRows.data.forEach(x=>counts.set(x.short_id,(counts.get(x.short_id)||0)+1));
+   shorts.forEach(x=>x.likes=counts.get(x.id)||0);
+  }else toast("Likes hazijapakiwa: "+likeRows.error.message);
+  if(!commentRows.error){
+   const names=new Map();
+   shorts.forEach(x=>x.comments=commentRows.data.filter(c=>c.short_id===x.id).map(c=>({name:c.user_id===currentUser?.id?ownName:"Member",text:c.comment})));
+  }else toast("Comments hazijapakiwa: "+commentRows.error.message);
+ }else toast("Shorts hazijapakiwa: "+shortResult.error.message);
  renderTracks();renderShorts();
 }
 renderTracks();renderShorts();
