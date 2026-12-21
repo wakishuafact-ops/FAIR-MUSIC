@@ -242,18 +242,26 @@ async function loadCloudMedia(){
   }catch(err){
    console.warn("FAIR MUSIC session check:",err?.message||err);
   }
-  const [trackResult,shortResult]=await Promise.all([
+  const [trackResult,shortResult,profileResult]=await Promise.all([
    client.from("songs").select("id,artist_id,title,genre,audio_url,plays,created_at").order("created_at",{ascending:false}),
-   client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false})
+   client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false}),
+   client.from("profiles").select("id,full_name")
   ]);
+  const publicNames=new Map();
+  if(!profileResult.error){
+   profileResult.data.forEach(profile=>{
+    const name=String(profile.full_name||"").trim();
+    if(profile.id&&name)publicNames.set(profile.id,name);
+   });
+  }else console.warn("FAIR MUSIC public profile names unavailable:",profileResult.error.message);
   if(!trackResult.error){
    const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Artist";
-   const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:"FAIR MUSIC Artist",genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));
+   const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:(publicNames.get(t.artist_id)||"FAIR MUSIC Artist"),genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));
    tracks=[...cloud,...demoTracks];
   }else console.warn("FAIR MUSIC songs load:",trackResult.error.message);
   if(!shortResult.error){
    const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
-   shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
+   shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:(publicNames.get(v.user_id)||"FAIR MUSIC Creator"),caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
    likedShorts=new Set();savedShorts=new Set();followedUserIds=new Set();
    // Public engagement data must load for signed-out visitors too.
    const [likeRows,commentRows]=await Promise.all([
@@ -268,7 +276,7 @@ async function loadCloudMedia(){
    }else console.warn("FAIR MUSIC public likes load:",likeRows.error.message);
    if(!commentRows.error){
     shorts.forEach(item=>item.comments=commentRows.data.filter(row=>row.short_id===item.id).map(row=>({
-     name:row.user_id===currentUser?.id?ownName:"FAIR MUSIC Member",
+     name:row.user_id===currentUser?.id?ownName:(publicNames.get(row.user_id)||"FAIR MUSIC Member"),
      text:row.comment
     })));
    }else console.warn("FAIR MUSIC public comments load:",commentRows.error.message);
