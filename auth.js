@@ -164,7 +164,7 @@
     }
   });
 
-  client.auth.getSession().then(({ data, error }) => {
+  client.auth.getSession().then(async ({ data, error }) => {
     if (error) {
       message("Hatukuweza kuthibitisha hali ya akaunti. Jaribu refresh.", "error");
       return;
