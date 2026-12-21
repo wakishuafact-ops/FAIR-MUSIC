@@ -57,14 +57,14 @@
     </section>
     <section class="upload-panel hidden" id="uploadPanel">
       <div class="section-heading"><div><span class="eyebrow">ARTIST STUDIO</span><h2>Upload a track</h2></div><button class="text-link" id="closeUpload">Close ×</button></div>
-      <p class="notice">Choose an audio file and cover image from this device. This preview is stored only in this browser session; cloud publishing and artist accounts will be connected during the backend stage.</p>
+      <p class="notice">Upload your audio to FAIR MUSIC cloud. You must be signed in; the song is saved to your artist account.</p>
       <form id="uploadForm">
         <label>Song title<input id="songTitle" required maxlength="90" placeholder="Enter song title"></label>
         <label>Artist name<input id="artistName" required maxlength="70" placeholder="Artist or stage name"></label>
         <label>Genre<select id="songGenre"><option>Afrobeats</option><option>Bongo Flava</option><option>Gospel</option><option>Hip-Hop</option><option>R&amp;B</option><option>Amapiano</option><option>Reggae</option><option>Other</option></select></label>
         <label>Audio file (MP3, WAV, M4A, OGG)<input id="audioFile" type="file" accept="audio/*" required></label>
         <label>Cover image (optional)<input id="coverFile" type="file" accept="image/*"></label>
-        <button class="gold-btn" type="submit">Add to this device →</button>
+        <button class="gold-btn" type="submit">Upload song to FAIR MUSIC →</button>
       </form>
     </section>
     <section class="section-block">
@@ -87,7 +87,7 @@
     </section>
     <section class="short-upload-panel hidden" id="shortUploadPanel">
       <div class="section-heading"><div><span class="eyebrow">CREATE</span><h2>Upload a short video</h2></div><button class="text-link" id="closeShortUpload">Close ×</button></div>
-      <p class="notice">Choose a video from your device. This is a local preview only; cloud publishing will be connected during the backend stage.</p>
+      <p class="notice">Upload your Short to FAIR MUSIC cloud. You must be signed in; published Shorts are saved in the shared feed.</p>
       <form id="shortUploadForm">
         <label>Video description<input id="shortCaption" maxlength="180" placeholder="Write a caption for your video"></label>
         <label>Your creator name<input id="shortCreator" maxlength="60" placeholder="Artist or creator name" required></label>
@@ -235,7 +235,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
-  <script src="app.js?v=505a50c"></script>
+  <script src="app.js?v=f0cc6a05-2abe1717"></script>
   <script src="wallet.js"></script>
   <script src="business-settings.js"></script>
 </body>
