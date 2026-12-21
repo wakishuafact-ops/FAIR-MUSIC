@@ -208,24 +208,7 @@ $("shortsFeed").addEventListener("click",async e=>{const b=e.target.closest("[da
    renderShorts();
   }catch(err){toast("Save haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
  }
- if(action==="save"){
-  const client=window.fairSupabase;
-  try{
-   const {data:{session},error}=await client.auth.getSession();if(error)throw error;
-   if(!session?.user)return toast("Ingia kwenye akaunti kabla ya kuhifadhi Short.");
-   const existing=await client.from("short_saves").select("id").eq("short_id",id).eq("user_id",session.user.id).limit(1).maybeSingle();
-   if(existing.error)throw existing.error;
-   if(existing.data){
-    const removed=await client.from("short_saves").delete().eq("id",existing.data.id);if(removed.error)throw removed.error;
-    savedShorts.delete(id);toast("Short imeondolewa kwenye Saved.");
-   }else{
-    const added=await client.from("short_saves").insert({short_id:id,user_id:session.user.id});if(added.error)throw added.error;
-    savedShorts.add(id);toast("Short imehifadhiwa kwenye Saved.");
-   }
-   renderShorts();
-  }catch(err){toast("Save haijahifadhiwa: "+(err?.message||"Jaribu tena."));}
- }
- if(action==="share"){
+  if(action==="share"){
   const client=window.fairSupabase;
   try{const {data:{session}}=await client.auth.getSession();if(session?.user){const logged=await client.from("short_shares").insert({short_id:id,user_id:session.user.id});if(logged.error)console.warn("Share log:",logged.error.message);}}catch(err){console.warn("Share log failed:",err);}
   const shareUrl="https://wakishuafact-ops.github.io/FAIR-MUSIC/";const shareData={title:"FAIR MUSIC Short",text:`Watch ${s.creator}'s Short on FAIR MUSIC: ${shareUrl}`};
@@ -298,8 +281,6 @@ async function loadCloudMedia(){
   }
   renderTracks();
   renderShorts();
-}
- renderTracks();renderShorts();
 }
 renderTracks();renderShorts();
 loadCloudMedia();
