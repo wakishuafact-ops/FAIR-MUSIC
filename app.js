@@ -255,24 +255,31 @@ async function loadCloudMedia(){
    const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";
    shorts=shortResult.data.map(v=>({id:v.id,userId:v.user_id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));
    likedShorts=new Set();savedShorts=new Set();followedUserIds=new Set();
+   // Public engagement data must load for signed-out visitors too.
+   const [likeRows,commentRows]=await Promise.all([
+    client.from("short_likes").select("id,short_id,user_id"),
+    client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true})
+   ]);
+   if(!likeRows.error){
+    const counts=new Map();
+    likeRows.data.forEach(row=>counts.set(row.short_id,(counts.get(row.short_id)||0)+1));
+    shorts.forEach(item=>item.likes=counts.get(item.id)||0);
+    if(currentUser)likedShorts=new Set(likeRows.data.filter(row=>row.user_id===currentUser.id).map(row=>row.short_id));
+   }else console.warn("FAIR MUSIC public likes load:",likeRows.error.message);
+   if(!commentRows.error){
+    shorts.forEach(item=>item.comments=commentRows.data.filter(row=>row.short_id===item.id).map(row=>({
+     name:row.user_id===currentUser?.id?ownName:"FAIR MUSIC Member",
+     text:row.comment
+    })));
+   }else console.warn("FAIR MUSIC public comments load:",commentRows.error.message);
    if(currentUser){
-    const [likeRows,commentRows,saveRows,followRows]=await Promise.all([
-     client.from("short_likes").select("id,short_id,user_id"),
-     client.from("short_comments").select("id,short_id,user_id,comment,created_at").order("created_at",{ascending:true}),
+    const [saveRows,followRows]=await Promise.all([
      client.from("short_saves").select("id,short_id,user_id").eq("user_id",currentUser.id),
      client.from("user_follows").select("id,follower_id,following_id").eq("follower_id",currentUser.id)
     ]);
-    if(!likeRows.error){
-     likedShorts=new Set(likeRows.data.filter(x=>x.user_id===currentUser.id).map(x=>x.short_id));
-     const counts=new Map();likeRows.data.forEach(x=>counts.set(x.short_id,(counts.get(x.short_id)||0)+1));
-     shorts.forEach(x=>x.likes=counts.get(x.id)||0);
-    }else console.warn("FAIR MUSIC likes load:",likeRows.error.message);
-    if(!commentRows.error){
-     shorts.forEach(x=>x.comments=commentRows.data.filter(v=>v.short_id===x.id).map(v=>({name:v.user_id===currentUser.id?ownName:"Member",text:v.comment})));
-    }else console.warn("FAIR MUSIC comments load:",commentRows.error.message);
-    if(!saveRows.error)savedShorts=new Set(saveRows.data.map(x=>x.short_id));
+    if(!saveRows.error)savedShorts=new Set(saveRows.data.map(row=>row.short_id));
     else console.warn("FAIR MUSIC saves load:",saveRows.error.message);
-    if(!followRows.error)followedUserIds=new Set(followRows.data.map(x=>x.following_id));
+    if(!followRows.error)followedUserIds=new Set(followRows.data.map(row=>row.following_id));
     else console.warn("FAIR MUSIC follows load:",followRows.error.message);
    }
   }else{
