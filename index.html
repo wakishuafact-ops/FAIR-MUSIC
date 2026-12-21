@@ -85,14 +85,36 @@
       <div><span class="eyebrow">FAIR MUSIC VIDEO</span><h1>Shorts</h1><p>Quick videos. New discoveries. Your stage.</p></div>
       <button class="gold-btn" id="openShortUpload">＋ Create Short</button>
     </section>
+    <section class="shorts-discovery">
+      <label class="searchbox"><span>⌕</span><input id="shortCreatorSearch" type="search" placeholder="Search creators by name..."></label>
+      <div id="shortCreatorResults" class="short-creator-results" aria-live="polite"></div>
+    </section>
     <section class="short-upload-panel hidden" id="shortUploadPanel">
       <div class="section-heading"><div><span class="eyebrow">CREATE</span><h2>Upload a short video</h2></div><button class="text-link" id="closeShortUpload">Close ×</button></div>
       <p class="notice">Upload your Short to FAIR MUSIC cloud. You must be signed in; published Shorts are saved in the shared feed.</p>
+      <section class="short-sound-picker">
+        <div class="section-heading"><div><span class="eyebrow">ADD SOUND</span><h2>Choose music for your Short</h2></div></div>
+        <label class="searchbox"><span>⌕</span><input id="shortSoundSearch" type="search" placeholder="Search songs and artists..."></label>
+        <div id="shortSoundResults" class="short-sound-results"></div>
+        <p id="selectedShortSound" class="notice">No song selected. You can record with your camera microphone.</p>
+        <button class="outline-btn" id="clearShortSound" type="button">Remove selected sound</button>
+      </section>
+      <section class="short-recorder">
+        <div class="section-heading"><div><span class="eyebrow">RECORD WITH YOUR SOUND</span><h2>Record a Short now</h2></div></div>
+        <video id="shortRecordPreview" playsinline muted></video>
+        <div class="short-record-controls">
+          <button class="outline-btn" id="startShortCamera" type="button">Start camera</button>
+          <button class="record-btn" id="recordShortNow" type="button" disabled><span></span></button>
+          <span id="shortRecordStatus" class="notice">Choose a sound (optional), then start camera.</span>
+        </div>
+        <video id="shortRecordedPreview" controls playsinline hidden></video>
+        <button class="outline-btn" id="discardShortRecording" type="button" hidden>Discard recording</button>
+      </section>
       <form id="shortUploadForm">
         <label>Video description<input id="shortCaption" maxlength="180" placeholder="Write a caption for your video"></label>
         <label>Your creator name<input id="shortCreator" maxlength="60" placeholder="Artist or creator name" required></label>
-        <label>Video file (MP4, WebM or supported video)<input id="shortVideoFile" type="file" accept="video/*" required></label>
-        <button class="gold-btn" type="submit">Add Short to this device →</button>
+        <label>Video file (or record above)<input id="shortVideoFile" type="file" accept="video/*" required></label>
+        <button class="gold-btn" type="submit">Publish Short to FAIR MUSIC →</button>
       </form>
     </section>
     <div class="shorts-layout">
@@ -235,7 +257,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
   <script src="auth.js"></script>
-  <script src="app.js?v=public-creator-names-20261222"></script>
+  <script src="app.js?v=shorts-search-addsound-record-20261222"></script>
   <script src="wallet.js"></script>
   <script src="business-settings.js"></script>
 </body>
