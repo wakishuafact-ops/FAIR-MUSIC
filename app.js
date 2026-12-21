@@ -297,6 +297,100 @@ async function loadCloudMedia(){
   renderTracks();
   renderShorts();
 }
+
+/* Shorts discovery, sound selection and direct music-backed recording. */
+let chosenShortSound=null,shortCameraStream=null,shortRecorder=null,shortRecordChunks=[],shortRecordBlob=null,shortRecordUrl=null,shortAudioContext=null,shortMusicElement=null;
+function renderShortSoundResults(){
+ const q=($("shortSoundSearch").value||"").trim().toLowerCase();
+ const matches=tracks.filter(t=>t.url&&!t.demo&&(`${t.title} ${t.artist} ${t.genre||""}`).toLowerCase().includes(q));
+ $("shortSoundResults").innerHTML=matches.length?matches.map(t=>`<button type="button" class="short-result" data-pick-sound="${esc(t.id)}"><span><strong>${esc(t.title)}</strong><small>${esc(t.artist)} · ${esc(t.genre||"Music")}</small></span><span>♫ Use sound</span></button>`).join(""):'<p class="notice">No uploaded songs found. Search another name or upload a song in Audio first.</p>';
+}
+function chooseShortSound(id){
+ const track=tracks.find(t=>String(t.id)===String(id)&&t.url&&!t.demo);
+ if(!track)return toast("Wimbo huu haupatikani kwa matumizi ya kurekodi.");
+ chosenShortSound=track;
+ $("selectedShortSound").textContent="Selected sound: "+track.title+" — "+track.artist;
+ if(shortMusicElement){shortMusicElement.pause();shortMusicElement.src="";}
+ toast("Wimbo umechaguliwa. Sasa rekodi Short yako.");
+}
+$("shortSoundSearch").addEventListener("input",renderShortSoundResults);
+$("shortSoundResults").addEventListener("click",e=>{const b=e.target.closest("[data-pick-sound]");if(b)chooseShortSound(b.dataset.pickSound);});
+$("clearShortSound").addEventListener("click",()=>{chosenShortSound=null;$("selectedShortSound").textContent="No song selected. You can record with your camera microphone.";});
+function renderCreatorSearch(q){
+ const term=q.trim().toLowerCase();
+ if(!term){$("shortCreatorResults").innerHTML="";return;}
+ const localMatches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term)&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()];
+ const matches=localMatches.slice(0,8);
+ $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}"><span><strong>${esc(p.name)}</strong><small>View creator Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No creator found in the loaded Shorts yet.</p>';
+}
+$("shortCreatorSearch").addEventListener("input",e=>renderCreatorSearch(e.target.value));
+$("shortCreatorResults").addEventListener("click",e=>{
+ const b=e.target.closest("[data-filter-creator]");if(!b)return;
+ const id=b.dataset.filterCreator;const creatorShorts=shorts.filter(s=>s.userId===id);
+ if(!creatorShorts.length)return;
+ shorts=creatorShorts;renderShorts();$("shortCreatorResults").innerHTML='<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>';
+});
+$("shortCreatorResults").addEventListener("click",e=>{if(e.target.closest("#showAllShorts")){loadCloudMedia();$("shortCreatorSearch").value="";}});
+function stopShortCamera(){
+ if(shortCameraStream){shortCameraStream.getTracks().forEach(t=>t.stop());shortCameraStream=null;}
+ $("shortRecordPreview").srcObject=null;$("recordShortNow").disabled=true;
+}
+$("startShortCamera").addEventListener("click",async()=>{
+ try{
+  stopShortCamera();
+  shortCameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:720},height:{ideal:1280}},audio:!chosenShortSound});
+  $("shortRecordPreview").srcObject=shortCameraStream;
+  await $("shortRecordPreview").play();
+  $("recordShortNow").disabled=false;
+  $("shortRecordStatus").textContent=chosenShortSound?"Camera ready. Recording will include "+chosenShortSound.title+".":"Camera ready. Recording will use your microphone.";
+ }catch(err){$("shortRecordStatus").textContent="Camera/microphone permission needed: "+(err.message||"Could not start camera.");}
+});
+$("recordShortNow").addEventListener("click",async()=>{
+ if(shortRecorder?.state==="recording"){shortRecorder.stop();return;}
+ if(!shortCameraStream)return toast("Start camera first.");
+ try{
+  shortRecordChunks=[];
+  const videoTracks=shortCameraStream.getVideoTracks();
+  let audioTracks=shortCameraStream.getAudioTracks();
+  if(chosenShortSound){
+   shortMusicElement=new Audio();shortMusicElement.crossOrigin="anonymous";shortMusicElement.src=chosenShortSound.url;shortMusicElement.loop=true;shortMusicElement.volume=1;
+   shortAudioContext=new (window.AudioContext||window.webkitAudioContext)();
+   const source=shortAudioContext.createMediaElementSource(shortMusicElement);
+   const destination=shortAudioContext.createMediaStreamDestination();
+   source.connect(destination);source.connect(shortAudioContext.destination);
+   await shortAudioContext.resume();
+   await shortMusicElement.play();
+   audioTracks=destination.stream.getAudioTracks();
+  }
+  const mixedStream=new MediaStream([...videoTracks,...audioTracks]);
+  const mime=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+  shortRecorder=new MediaRecorder(mixedStream,mime?{mimeType:mime}:undefined);
+  shortRecorder.ondataavailable=e=>{if(e.data.size)shortRecordChunks.push(e.data);};
+  shortRecorder.onstop=async()=>{
+   shortRecordBlob=new Blob(shortRecordChunks,{type:shortRecorder.mimeType||"video/webm"});
+   if(shortRecordUrl)URL.revokeObjectURL(shortRecordUrl);
+   shortRecordUrl=URL.createObjectURL(shortRecordBlob);
+   $("shortRecordedPreview").src=shortRecordUrl;$("shortRecordedPreview").hidden=false;
+   const file=new File([shortRecordBlob],"fair-music-short.webm",{type:shortRecordBlob.type});
+   const transfer=new DataTransfer();transfer.items.add(file);$("shortVideoFile").files=transfer.files;
+   $("discardShortRecording").hidden=false;
+   $("shortRecordStatus").textContent="Recording ready. Review it below, add caption, then Publish Short.";
+   $("recordShortNow").classList.remove("recording");$("recordShortNow").querySelector("span").style.borderRadius="50%";
+   if(shortMusicElement){shortMusicElement.pause();shortMusicElement=null;}
+   if(shortAudioContext){await shortAudioContext.close();shortAudioContext=null;}
+   stopShortCamera();
+  };
+  shortRecorder.start();$("recordShortNow").classList.add("recording");$("recordShortNow").querySelector("span").style.borderRadius="5px";
+  $("shortRecordStatus").textContent="Recording... Press the red button again to stop.";
+ }catch(err){$("shortRecordStatus").textContent="Recording could not start: "+(err.message||"Browser error.");if(shortMusicElement)shortMusicElement.pause();if(shortAudioContext){await shortAudioContext.close();shortAudioContext=null;}}
+});
+$("discardShortRecording").addEventListener("click",()=>{
+ if(shortRecorder?.state==="recording")shortRecorder.stop();
+ if(shortRecordUrl)URL.revokeObjectURL(shortRecordUrl);
+ shortRecordUrl=null;shortRecordBlob=null;$("shortRecordedPreview").removeAttribute("src");$("shortRecordedPreview").hidden=true;$("shortVideoFile").value="";$("discardShortRecording").hidden=true;$("shortRecordStatus").textContent="Recording discarded. You can record again.";
+});
+renderShortSoundResults();
+
 renderTracks();renderShorts();
 loadCloudMedia();
 window.addEventListener("fairmusic:media-refresh",loadCloudMedia);
