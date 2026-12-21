@@ -313,7 +313,7 @@ function chooseShortSound(id){
  $("selectedShortSound").textContent="Selected sound: "+track.title+" — "+track.artist;
  if(shortMusicElement){shortMusicElement.pause();shortMusicElement.src="";shortMusicElement=null;}
  $("shortRecordStatus").textContent="Wimbo umechaguliwa. Tunafungua kamera...";
- $("shortRecorder").scrollIntoView({behavior:"smooth",block:"center"});
+ document.querySelector(".short-recorder").scrollIntoView({behavior:"smooth",block:"center"});
  toast("Wimbo umechaguliwa. Fungua kamera kisha bonyeza kitufe chekundu kurekodi.");
  startShortCamera();
 }
@@ -329,21 +329,29 @@ async function renderCreatorSearch(q){
  const client=window.fairSupabase;
  let matches=[];
  if(client){
-  const {data,error}=await client.from("profiles").select("id,full_name").ilike("full_name","%"+term.replace(/[%_]/g,"\\function renderCreatorSearch(q){
- const term=q.trim().toLowerCase();
- if(!term){$("shortCreatorResults").innerHTML="";return;}
- const localMatches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term)&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()];
- const matches=localMatches.slice(0,8);
- $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}"><span><strong>${esc(p.name)}</strong><small>View creator Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No creator found in the loaded Shorts yet.</p>';
+  const {data,error}=await client.from("profiles").select("id,full_name").ilike("full_name","%"+term+"%").limit(8);
+  if(!error)matches=(data||[]).filter(p=>p.id&&p.full_name).map(p=>({id:p.id,name:p.full_name}));
+  else console.warn("FAIR MUSIC creator search:",error.message);
+ }
+ if(request!==creatorSearchRequest)return;
+ if(!matches.length){
+  matches=[...new Map(shorts.filter(s=>(s.creator||"").toLowerCase().includes(term.toLowerCase())&&s.userId).map(s=>[s.userId,{id:s.userId,name:s.creator}])).values()].slice(0,8);
+ }
+ $("shortCreatorResults").innerHTML=matches.length?matches.map(p=>`<button class="short-result" type="button" data-filter-creator="${esc(p.id)}" data-creator-name="${esc(p.name)}"><span><strong>${esc(p.name)}</strong><small>Open creator profile and Shorts</small></span><span>Open →</span></button>`).join(""):'<p class="notice">No matching creator found. Try another name.</p>';
 }
 $("shortCreatorSearch").addEventListener("input",e=>renderCreatorSearch(e.target.value));
 $("shortCreatorResults").addEventListener("click",e=>{
+ const all=e.target.closest("#showAllShorts");
+ if(all){loadCloudMedia();$("shortCreatorSearch").value="";return;}
  const b=e.target.closest("[data-filter-creator]");if(!b)return;
- const id=b.dataset.filterCreator;const creatorShorts=shorts.filter(s=>s.userId===id);
- if(!creatorShorts.length)return;
- shorts=creatorShorts;renderShorts();$("shortCreatorResults").innerHTML='<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>';
+ const id=b.dataset.filterCreator,name=b.dataset.creatorName||"FAIR MUSIC Creator";
+ const creatorShorts=shorts.filter(s=>s.userId===id);
+ $("shortsFeed").innerHTML=`<section class="short-creator-profile"><h2>${esc(name)}</h2><p>FAIR MUSIC creator profile</p><p>${creatorShorts.length?creatorShorts.length+" published Shorts":"This creator has not published a Short yet."}</p></section>`;
+ if(creatorShorts.length){
+  const allShorts=shorts;shorts=creatorShorts;renderShorts();shorts=allShorts;
+ }
+ $("shortsFeed").insertAdjacentHTML("beforeend",'<button type="button" class="short-result" id="showAllShorts">← Show all Shorts</button>');
 });
-$("shortCreatorResults").addEventListener("click",e=>{if(e.target.closest("#showAllShorts")){loadCloudMedia();$("shortCreatorSearch").value="";}});
 function stopShortCamera(){
  if(shortCameraStream){shortCameraStream.getTracks().forEach(t=>t.stop());shortCameraStream=null;}
  $("shortRecordPreview").srcObject=null;$("recordShortNow").disabled=true;
