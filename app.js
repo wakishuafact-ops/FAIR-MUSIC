@@ -54,7 +54,37 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-action]");
 $("audioSearch").addEventListener("input",renderTracks);
 $("showUpload").addEventListener("click",()=>$("uploadPanel").classList.remove("hidden"));
 $("closeUpload").addEventListener("click",()=>$("uploadPanel").classList.add("hidden"));
-$("uploadForm").addEventListener("submit",async e=>{e.preventDefault();const file=$("audioFile").files[0],coverFile=$("coverFile").files[0];if(!file)return toast("Choose an audio file first.");if(!file.type.startsWith("audio/"))return toast("The selected file is not audio.");const client=window.fairSupabase;const {data:{session}}=await client.auth.getSession();if(!session?.user)return toast("Jisajili au ingia kwenye Profile kabla ya kupakia wimbo.");const userId=session.user.id;const ext=(file.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"");const base=userId+"/"+crypto.randomUUID();toast("Tunapakia wimbo kwenye cloud...");const audioPath=base+"."+ext;const audioUpload=await client.storage.from("fair-music-audio").upload(audioPath,file,{contentType:file.type||"audio/mpeg",upsert:false});if(audioUpload.error)return toast("Audio upload imeshindwa: "+audioUpload.error.message);let coverPath=null,cover="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80";if(coverFile){const coverExt=(coverFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");coverPath=base+"-cover."+coverExt;const coverUpload=await client.storage.from("fair-music-covers").upload(coverPath,coverFile,{contentType:coverFile.type,upsert:false});if(coverUpload.error){await client.storage.from("fair-music-audio").remove([audioPath]);return toast("Cover upload imeshindwa: "+coverUpload.error.message);}cover=client.storage.from("fair-music-covers").getPublicUrl(coverPath).data.publicUrl;}const audioUrl=client.storage.from("fair-music-audio").getPublicUrl(audioPath).data.publicUrl;const row={user_id:userId,title:$("songTitle").value.trim(),artist:$("artistName").value.trim(),genre:$("songGenre").value,audio_path:audioPath,cover_path:coverPath};const saved=await client.from("fair_music_tracks").insert(row).select().single();if(saved.error){await client.storage.from("fair-music-audio").remove([audioPath]);if(coverPath)await client.storage.from("fair-music-covers").remove([coverPath]);return toast("Database imeshindwa kuhifadhi wimbo: "+saved.error.message);}tracks.unshift({id:saved.data.id,title:saved.data.title,artist:saved.data.artist,genre:saved.data.genre,plays:"New track",cover,url:audioUrl,demo:false});renderTracks();$("uploadForm").reset();$("uploadPanel").classList.add("hidden");toast("Wimbo umehifadhiwa kwenye FAIR MUSIC cloud.");setCurrent(0,false);});
+$("uploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=$("audioFile").files[0],coverFile=$("coverFile").files[0];
+ if(!file)return toast("Choose an audio file first.");
+ if(!file.type.startsWith("audio/"))return toast("The selected file is not audio.");
+ const client=window.fairSupabase;
+ if(!client?.auth)return toast("FAIR MUSIC cloud haijaunganishwa. Refresh ukurasa ujaribu tena.");
+ let audioPath=null;
+ try{
+  const {data:{session},error:sessionError}=await client.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session?.user)return toast("Jisajili au ingia kwenye Profile kabla ya kupakia wimbo.");
+  const userId=session.user.id;
+  const title=$("songTitle").value.trim(),artist=$("artistName").value.trim(),genre=$("songGenre").value;
+  const ext=(file.name.split(".").pop()||"mp3").toLowerCase().replace(/[^a-z0-9]/g,"");
+  audioPath=userId+"/"+crypto.randomUUID()+"."+ext;
+  toast("Tunapakia wimbo kwenye cloud...");
+  const bucket=client.storage.from("Fair_Music_audio");
+  const uploaded=await bucket.upload(audioPath,file,{contentType:file.type||"audio/mpeg",upsert:false});
+  if(uploaded.error)throw uploaded.error;
+  const audioUrl=bucket.getPublicUrl(audioPath).data.publicUrl;
+  const saved=await client.from("songs").insert({artist_id:userId,title,genre,audio_url:audioUrl,plays:0}).select("id,artist_id,title,genre,audio_url,plays,created_at").single();
+  if(saved.error){await bucket.remove([audioPath]);audioPath=null;throw saved.error;}
+  const cover=coverFile?URL.createObjectURL(coverFile):"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80";
+  if(coverFile)objectUrls.push(cover);
+  tracks.unshift({id:saved.data.id,title:saved.data.title,artist:artist||"FAIR MUSIC Artist",genre:saved.data.genre,plays:saved.data.plays||0,cover,url:saved.data.audio_url,demo:false});
+  renderTracks();$("uploadForm").reset();$("uploadPanel").classList.add("hidden");
+  toast("Wimbo umehifadhiwa kwenye FAIR MUSIC cloud.");
+  setCurrent(0,false);
+ }catch(err){toast("Wimbo haujahifadhiwa: "+(err?.message||"Kuna hitilafu. Jaribu tena."));}
+});
 $("playPause").addEventListener("click",()=>{if(!audio.src){toast("Choose a track you uploaded first.");return;}if(audio.paused)audio.play().then(()=>$("playPause").textContent="Ⅱ");else{audio.pause();$("playPause").textContent="▶";}});
 $("prevTrack").addEventListener("click",()=>{if(currentIndex>0)setCurrent(currentIndex-1);});
 $("nextTrack").addEventListener("click",()=>{if(currentIndex<tracks.length-1)setCurrent(currentIndex+1);});
@@ -130,10 +160,10 @@ async function loadCloudMedia(){
  const client=window.fairSupabase;if(!client?.auth)return;
  const {data:{session}}=await client.auth.getSession();if(!session?.user)return;
  const [trackResult,shortResult]=await Promise.all([
-  client.from("fair_music_tracks").select("*").order("created_at",{ascending:false}),
+  client.from("songs").select("id,artist_id,title,genre,audio_url,plays,created_at").order("created_at",{ascending:false}),
   client.from("short_videos").select("id,user_id,caption,video_url,created_at").order("created_at",{ascending:false})
  ]);
- if(!trackResult.error){const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist,genre:t.genre,plays:"FAIR MUSIC",cover:t.cover_path?client.storage.from("fair-music-covers").getPublicUrl(t.cover_path).data.publicUrl:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:client.storage.from("fair-music-audio").getPublicUrl(t.audio_path).data.publicUrl,demo:false}));tracks=[...cloud,...demoTracks];}
+ if(!trackResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Artist";const cloud=trackResult.data.map(t=>({id:t.id,title:t.title,artist:t.artist_id===currentUser?.id?ownName:"FAIR MUSIC Artist",genre:t.genre,plays:t.plays??0,cover:"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=240&q=80",url:t.audio_url,demo:false}));tracks=[...cloud,...demoTracks];}
  else toast("Nyimbo hazijapakiwa: "+trackResult.error.message);
  if(!shortResult.error){const currentUser=(await client.auth.getUser()).data.user;const ownName=currentUser?.user_metadata?.display_name||currentUser?.email?.split("@")[0]||"FAIR MUSIC Creator";shorts=shortResult.data.map(v=>({id:v.id,creator:v.user_id===currentUser?.id?ownName:"FAIR MUSIC Creator",caption:v.caption||"",url:v.video_url,likes:0,comments:[]}));}
  else toast("Shorts hazijapakiwa: "+shortResult.error.message);
