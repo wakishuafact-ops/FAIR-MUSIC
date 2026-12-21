@@ -155,6 +155,7 @@
 
   client.auth.onAuthStateChange((event, session) => {
     showAccount(session?.user || null);
+    window.dispatchEvent(new CustomEvent("fairmusic:media-refresh"));
     if (session?.user && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED" || event === "USER_UPDATED")) {
       window.setTimeout(() => syncProfile(session.user), 0);
     }
